@@ -129,16 +129,17 @@ function conceptSprite(ctx,x,y,style,scale=1,anim=0,dir=0){
  }
  ctx.restore();
 }
-const packs={classic:{title:'Clásico 0.3',desc:'Sprites y materiales originales.',render:baseSprite,materials:originalTextures},gba:{title:'JRPG · GBA',desc:'Pixel art original de 16 bits, siluetas y materiales trabajados.',render:jrpgSprite,materials:gbaMaterials},concept:{title:'Museo · Arte original',desc:'Tres sprites del concepto; Ramón y materiales JRPG provisionales.',render:conceptSprite,materials:gbaMaterials,materialKey:'gba'}};
-let choice={characters:'gba',materials:'gba'};
-try{const s=JSON.parse(localStorage.getItem('museo.visual.v1')||'null');if(s&&packs[s.characters]&&packs[s.materials])choice=s;}catch(e){}
+const packs={classic:{title:'Clásico 0.3',desc:'Sprites y materiales originales.',render:baseSprite,materials:originalTextures},gba:{title:'JRPG · GBA',desc:'Pixel art original de 16 bits, siluetas y materiales trabajados.',render:jrpgSprite,materials:gbaMaterials},concept:{title:'Museo · Arte original',desc:'Estilo recomendado: sprites del arte del museo; Ramón provisional.',render:conceptSprite,materials:gbaMaterials,materialKey:'gba'}};
+let choice={characters:'concept',materials:'gba'};
+// One-time default change for this release; subsequent choices are preserved.
+try{const s=JSON.parse(localStorage.getItem('museo.visual.v2')||'null');if(s&&packs[s.characters]&&packs[s.materials])choice=s;}catch(e){}
 function apply(next){
  choice={...choice,...next};
- if(!packs[choice.characters]||!packs[choice.materials])choice={characters:'gba',materials:'gba'};
+ if(!packs[choice.characters]||!packs[choice.materials])choice={characters:'concept',materials:'gba'};
  Object.assign(textures,packs[choice.materials].materials);
  document.documentElement.dataset.characters=choice.characters;
  document.documentElement.dataset.materials=choice.materials;
- try{localStorage.setItem('museo.visual.v1',JSON.stringify(choice));}catch(e){}
+ try{localStorage.setItem('museo.visual.v2',JSON.stringify(choice));}catch(e){}
 }
 sprite=function(ctx,x,y,style,scale=1,anim=0){
  if(choice.characters==='classic')return baseSprite(ctx,x,y,style,scale,anim);
@@ -177,7 +178,7 @@ function picker(parent){
 apply(choice);
 const intro=document.querySelector('.intro-content'), start=document.getElementById('start');
 const section=picker(intro);intro.insertBefore(section,start);
-const small=intro.querySelector('small');if(small)small.textContent='PROTOTIPO 0.4.1 · AVENTURA ISOMÉTRICA · PACKS VISUALES';
+const small=intro.querySelector('small');if(small)small.textContent='PROTOTIPO 0.4.2 · AVENTURA ISOMÉTRICA · PACKS VISUALES';
 pause=function(){basePause();const m=document.getElementById('modal'), pick=picker(m);m.insertBefore(pick,document.getElementById('close'));};
-window.MuseoVisualPacks={list:()=>Object.keys(packs),get:()=>({...choice}),set:(next)=>apply(next),version:'0.4.1'};
+window.MuseoVisualPacks={list:()=>Object.keys(packs),get:()=>({...choice}),set:(next)=>apply(next),version:'0.4.2'};
 })();
