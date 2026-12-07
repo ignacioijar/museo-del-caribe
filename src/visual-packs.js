@@ -108,7 +108,28 @@ function material(name){
  return m;
 }
 const gbaMaterials=Object.fromEntries(Object.keys(originalTextures).map(n=>[n,material(n)]));
-const packs={classic:{title:'Clásico 0.3',desc:'Sprites y materiales originales.',render:baseSprite,materials:originalTextures},gba:{title:'JRPG · GBA',desc:'Pixel art original de 16 bits, siluetas y materiales trabajados.',render:jrpgSprite,materials:gbaMaterials}};
+const conceptFrames=new Map();
+function conceptSprite(ctx,x,y,style,scale=1,anim=0,dir=0){
+ const raw=window.MuseoConceptSprites?.[style];
+ if(!raw)return jrpgSprite(ctx,x,y,style,scale,anim,dir);
+ let img=conceptFrames.get(style);
+ if(!img){
+  img=document.createElement('canvas');img.width=raw.rows[0].length;img.height=raw.rows.length;
+  const c=img.getContext('2d');
+  raw.rows.forEach((row,j)=>[...row].forEach((v,i)=>{if(v!=='.'){c.fillStyle=raw.colors[parseInt(v,16)];c.fillRect(i,j,1,1);}}));
+  conceptFrames.set(style,img);
+ }
+ ctx.save();ctx.imageSmoothingEnabled=false;
+ if(ctx.canvas.id==='portrait'){
+  ctx.drawImage(img,0,0,img.width,24,Math.floor((48-img.width*2)/2),0,img.width*2,48);
+ }else{
+  ctx.fillStyle='#17192570';ctx.fillRect(Math.round(x-9*scale),Math.round(y-2*scale),18*scale,3*scale);
+  ctx.translate(Math.round(x),Math.round(y-(anim?1:0)*scale));if(style==='player'&&(dir===1||dir===3))ctx.scale(-1,1);
+  ctx.drawImage(img,Math.round(-img.width*scale/2),-img.height*scale,img.width*scale,img.height*scale);
+ }
+ ctx.restore();
+}
+const packs={classic:{title:'Clásico 0.3',desc:'Sprites y materiales originales.',render:baseSprite,materials:originalTextures},gba:{title:'JRPG · GBA',desc:'Pixel art original de 16 bits, siluetas y materiales trabajados.',render:jrpgSprite,materials:gbaMaterials},concept:{title:'Museo · Arte original',desc:'Tres sprites del concepto; Ramón y materiales JRPG provisionales.',render:conceptSprite,materials:gbaMaterials,materialKey:'gba'}};
 let choice={characters:'gba',materials:'gba'};
 try{const s=JSON.parse(localStorage.getItem('museo.visual.v1')||'null');if(s&&packs[s.characters]&&packs[s.materials])choice=s;}catch(e){}
 function apply(next){
@@ -123,10 +144,10 @@ sprite=function(ctx,x,y,style,scale=1,anim=0){
  if(choice.characters==='classic')return baseSprite(ctx,x,y,style,scale,anim);
  let dir=style==='player'?p.dir||0:0;
  if(style==='player'&&ctx===g&&path.length){const q=path[0],dx=q.x-p.x,dy=q.y-p.y;dir=(dx+dy<0?2:0)+(dx-dy<0?1:0);p.dir=dir;}
- jrpgSprite(ctx,x,y,style,scale,anim,dir);
+ packs[choice.characters].render(ctx,x,y,style,scale,anim,dir);
 };
 const css=document.createElement('style');css.textContent=
-'.visual-picker{margin:15px 0 8px;max-width:560px}.visual-picker h3{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--gold);margin:0 0 8px}.visual-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.visual-card{padding:8px;text-align:left;background:#24283de8;border:1px solid #7b796b;color:#f5e6ce;min-width:0}.visual-card[aria-pressed=true]{border:2px solid #eac77f;background:#414038;padding:7px}.visual-card canvas{display:block;width:100%;height:auto;aspect-ratio:156/64;image-rendering:pixelated;background:#151e2c;object-fit:contain}.visual-card strong{display:block;font-size:12px;margin-top:5px}.visual-card span{font-size:10px;color:#d4c5ae;display:block;line-height:1.2}.visual-custom{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.visual-custom label{display:flex;align-items:center;gap:5px;font-size:11px;color:#d8cebd}.visual-custom select{font:inherit;background:#24283b;color:#f7e6cd;border:1px solid #aa8554;padding:4px;max-width:155px}.visual-caption{font-size:10px;color:#c4baa9;margin-top:6px}.intro{overflow:auto;align-items:center;padding-block:20px}.intro-content{max-width:560px;width:100%}.intro h1{font-size:clamp(32px,5vw,66px);margin:10px 0}.intro h2{margin-bottom:8px}.intro .primary{margin-top:8px}.intro small{margin-top:10px}@media(max-height:660px){.intro h1{font-size:38px}.intro p{font-size:12px;margin:5px 0}.intro h2{font-size:18px}.visual-card canvas{max-height:65px}.intro-content{margin:auto 0}}';
+'.visual-picker{margin:15px 0 8px;max-width:560px}.visual-picker h3{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--gold);margin:0 0 8px}.visual-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.visual-card{padding:8px;text-align:left;background:#24283de8;border:1px solid #7b796b;color:#f5e6ce;min-width:0}.visual-card[aria-pressed=true]{border:2px solid #eac77f;background:#414038;padding:7px}.visual-card canvas{display:block;width:100%;height:auto;aspect-ratio:156/64;image-rendering:pixelated;background:#151e2c;object-fit:contain}.visual-card strong{display:block;font-size:12px;margin-top:5px}.visual-card span{font-size:10px;color:#d4c5ae;display:block;line-height:1.2}.visual-custom{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.visual-custom label{display:flex;align-items:center;gap:5px;font-size:11px;color:#d8cebd}.visual-custom select{font:inherit;background:#24283b;color:#f7e6cd;border:1px solid #aa8554;padding:4px;max-width:155px}.visual-caption{font-size:10px;color:#c4baa9;margin-top:6px}.intro{overflow:auto;align-items:center;padding-block:20px}.intro-content{max-width:560px;width:100%}.intro h1{font-size:clamp(32px,5vw,66px);margin:10px 0}.intro h2{margin-bottom:8px}.intro .primary{margin-top:8px}.intro small{margin-top:10px}@media(max-height:660px){.intro h1{font-size:38px}.intro p{font-size:12px;margin:5px 0}.intro h2{font-size:18px}.visual-card canvas{max-height:65px}.intro-content{margin:auto 0}}';
  document.head.append(css);
 function preview(canvas,id){
  const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.fillStyle='#263340';ctx.fillRect(0,0,156,64);
@@ -139,16 +160,16 @@ function picker(parent){
  section.innerHTML='<h3>Pack visual</h3><div class="visual-grid"></div><div class="visual-custom"><label>Personajes <select data-field="characters"></select></label><label>Escenario <select data-field="materials"></select></label></div><div class="visual-caption">Investigador · Samuel · Katia · Ramón. Puedes combinar estilos. La selección se guarda en este navegador.</div>';
  const grid=section.querySelector('.visual-grid');
  function refresh(){
-  section.querySelectorAll('button[data-pack]').forEach(b=>b.setAttribute('aria-pressed',String(choice.characters===b.dataset.pack&&choice.materials===b.dataset.pack)));
+  section.querySelectorAll('button[data-pack]').forEach(b=>b.setAttribute('aria-pressed',String(choice.characters===b.dataset.pack&&choice.materials===(packs[b.dataset.pack].materialKey||b.dataset.pack))));
   section.querySelectorAll('select').forEach(s=>s.value=choice[s.dataset.field]);
   section.querySelectorAll('canvas[data-pack]').forEach(c=>preview(c,c.dataset.pack));
  }
  for(const [id,pack] of Object.entries(packs)){
   const b=document.createElement('button');b.type='button';b.className='visual-card';b.dataset.pack=id;
   b.innerHTML='<canvas width="156" height="64" data-pack="'+id+'" aria-hidden="true"></canvas><strong>'+pack.title+'</strong><span>'+pack.desc+'</span>';
-  b.onclick=()=>{apply({characters:id,materials:id});refresh();};grid.append(b);
+  b.onclick=()=>{apply({characters:id,materials:pack.materialKey||id});refresh();};grid.append(b);
  }
- section.querySelectorAll('select').forEach(s=>{for(const [id,pack] of Object.entries(packs)){const op=document.createElement('option');op.value=id;op.textContent=pack.title;s.append(op);}s.onchange=()=>{apply({[s.dataset.field]:s.value});refresh();};});
+ section.querySelectorAll('select').forEach(s=>{for(const [id,pack] of Object.entries(packs)){if(s.dataset.field==='materials'&&pack.materialKey)continue;const op=document.createElement('option');op.value=id;op.textContent=pack.title;s.append(op);}s.onchange=()=>{apply({[s.dataset.field]:s.value});refresh();};});
  parent.append(section);refresh();
  for(const im of Object.values(originalTextures))if(!im.complete)im.addEventListener('load',()=>{if(section.isConnected)refresh();},{once:true});
  return section;
@@ -156,7 +177,7 @@ function picker(parent){
 apply(choice);
 const intro=document.querySelector('.intro-content'), start=document.getElementById('start');
 const section=picker(intro);intro.insertBefore(section,start);
-const small=intro.querySelector('small');if(small)small.textContent='PROTOTIPO 0.4 · AVENTURA ISOMÉTRICA · PACKS VISUALES';
+const small=intro.querySelector('small');if(small)small.textContent='PROTOTIPO 0.4.1 · AVENTURA ISOMÉTRICA · PACKS VISUALES';
 pause=function(){basePause();const m=document.getElementById('modal'), pick=picker(m);m.insertBefore(pick,document.getElementById('close'));};
-window.MuseoVisualPacks={list:()=>Object.keys(packs),get:()=>({...choice}),set:(next)=>apply(next),version:'0.4'};
+window.MuseoVisualPacks={list:()=>Object.keys(packs),get:()=>({...choice}),set:(next)=>apply(next),version:'0.4.1'};
 })();
