@@ -1,0 +1,32 @@
+{
+  "size": [
+    32,
+    32
+  ],
+  "projection": "isometric 2:1",
+  "textures": [
+    "lobby_floor_0",
+    "lobby_floor_1",
+    "lobby_floor_2",
+    "lobby_floor_3",
+    "nature_floor_0",
+    "nature_floor_1",
+    "nature_floor_2",
+    "nature_floor_3",
+    "memory_floor_0",
+    "memory_floor_1",
+    "memory_floor_2",
+    "memory_floor_3",
+    "lobby_wall_0",
+    "lobby_wall_1",
+    "nature_wall_0",
+    "nature_wall_1",
+    "memory_wall_0",
+    "memory_wall_1",
+    "wood",
+    "stone",
+    "mosaic_blue",
+    "mosaic_gold"
+  ],
+  "sprite": "../sprites/palma.png"
+}

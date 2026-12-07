@@ -1,2 +1,21 @@
-# museo-del-caribe
-Videojuego narrativo isométrico sobre la memoria del Museo del Caribe.
+# Museo del Caribe — La memoria que se apagó
+
+Demo isométrica 0.3. Prototipo narrativo no oficial.
+
+## Ejecutar
+Abre `index.html` o ejecuta `python -m http.server 8000` desde esta carpeta y visita http://localhost:8000. No requiere npm.
+
+WASD/flechas o clic para caminar; E interactuar; F linterna; I archivo; Tab expediente; Esc pausa.
+
+## Estructura
+- `src/game.js`: render, movimiento, diálogos, minijuego y estado.
+- `src/style.css`: interfaz.
+- `assets/textures/`: PNG de 32×32; variantes para vestíbulo, naturaleza y recuerdo.
+- `assets/sprites/`: sprites transparentes.
+- `assets/concept/`: portada artística provisional.
+
+## Publicar en GitHub Pages
+Crea un repositorio independiente, sube el contenido de esta carpeta, ve a Settings > Pages > Deploy from a branch, selecciona `main` y `/ (root)`. Revisa la visibilidad antes de publicar.
+
+## Alcance
+Vestíbulo y Sala de la Naturaleza jugables, seis fichas, un recuerdo y un fragmento. Texturas originales generadas proceduralmente; personajes y arquitectura aún provisionales. Las pistas pertenecen a la narrativa ficticia; los datos históricos deben verificarse antes de la versión pública. No se incluyen documentos internos.
