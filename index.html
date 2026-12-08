@@ -287,7 +287,7 @@ function exterior(){
    for(let i=0;i<4;i++)line(iso(x+i*.3,yy,1),iso(x+i*.3,yy,17),'#686e70',1);
    if(o.type==='gate'){line(iso(x,yy+.01,5),iso(x+.96,yy+.01,13),'#c7a65c',2);line(iso(x,yy+.01,13),iso(x+.96,yy+.01,5),'#c7a65c',2);}
    else{rect(u-1,v-10,2,2,ramon?'#b3d599':'#d1a869');if(ramon)mark(u,v-29,'›');}
-  }else if(o.type==='cat11'){if(collection11().cat<3)paintCat11(u,v,false);}else if(o.type==='bench'){plazaBench(o);}
+  }else if(o.type==='cat11'){paintCat11(u,v,false);}else if(o.type==='bench'){plazaBench(o);}
   else if(o.type==='tree'){exteriorTree(o);}
   else if(o.type==='fountain'){plazaFountain(o);}
   else if(o.type==='board'){
@@ -1278,7 +1278,7 @@ function paintTerminal11(o){block(o.x,o.y,.8,.65,15,'#987f61','#735744','#50443d
 function drawDetails11(){
  if(fissureNear11()){const [u,v]=iso(.16,1.1,16);g.save();line([u-3,v-13],[u+2,v-6],'#ead29a',2);line([u+2,v-6],[u-2,v+1],'#d6b77b',2);line([u-2,v+1],[u+4,v+7],'#c0a471',2);g.restore();}
  if(scene==='gabo'&&endingDone){const [u,v]=iso(butterfly11.x+.5,butterfly11.y+.5,32);const flap=Math.round(Math.sin(Date.now()/140)*2);rect(u-5,v-2,4+flap,4,'#f7d56d');rect(u+1,v-2,4+flap,4,'#f4cc51');rect(u,v-1,1,4,'#57432a');}
- if(collection11().cat===3&&scene!=='galeria'){const x=Math.max(0,Math.min(N-1,p.x+.30)),y=Math.max(0,Math.min(N-1,p.y+.60));const [u,v]=iso(x+.5,y+.5);paintCat11(u,v,true);}
+ if(collection11().cat===3&&scene!=='galeria'&&scene!=='exterior'){const x=Math.max(0,Math.min(N-1,p.x+.30)),y=Math.max(0,Math.min(N-1,p.y+.60));const [u,v]=iso(x+.5,y+.5);paintCat11(u,v,true);}
 }
 function detailClick11(e){const q=pointer(e);if(fissureNear11()){const [u,v]=iso(.16,1.1,16);if(Math.abs(q.x-u)<18&&Math.abs(q.y-v)<28){galleryEnter11();return true;}}if(scene==='gabo'&&endingDone){const [u,v]=iso(butterfly11.x+.5,butterfly11.y+.5,32);if(Math.abs(q.x-u)<18&&Math.abs(q.y-v)<24){approach(butterfly11);return true;}}if(scene==='galeria'){const o=paintings11.find(o=>{const [u,v]=iso(o.x+.5,o.y+.5);return Math.abs(q.x-u)<16&&q.y>=v-50&&q.y<=v+5;});if(o){approach(o);return true;}}return false;}
 function galleryArt11(i){const inner=[
