@@ -304,7 +304,7 @@ draw=function(){
  const targetY=clamp(H/2-(follow?py:H/2)*actual,H-H*actual,0);
  tx+=(targetX-tx)*.12;ty+=(targetY-ty)*.12;
  g.save();g.setTransform(1,0,0,1,0,0);rect(0,0,W,H,'#171c2b');g.setTransform(actual,0,0,actual,tx,ty);g.imageSmoothingEnabled=false;
- if(scene==='exterior')exterior();else if(scene==='gente')drawPeople();else if(scene==='palabra')drawWord();else if(scene==='accion'||scene==='expresion')drawChapter09();else if(scene==='gabo'||scene==='reconstruccion')drawFinalChapter();else original.draw();
+ if(scene==='exterior')exterior();else if(scene==='gente')drawPeople();else if(scene==='palabra')drawWord();else if(scene==='accion'||scene==='expresion')drawChapter09();else if(scene==='reconstruccion'&&remember)drawMuseumMontage();else if(scene==='gabo'||scene==='reconstruccion')drawFinalChapter();else original.draw();
  g.restore();
 };
 pointer=function(e){
@@ -1070,7 +1070,7 @@ function marcelaFolder(){
  openModal('gaboFolder','<div class="eyebrow">Documentos de Marcela</div><h2>Lo prometido no llegó</h2><blockquote>Lo prometido no llegó. Lo que se debe sigue creciendo.</blockquote>'+historySources+'<button id="gaboMemory" class="primary">Ver recuerdo · 2022</button> <button id="close" class="secondary">Volver</button>');
  $('gaboMemory').onclick=()=>beginFinalMemory(18000);$('close').onclick=closeModal;
 }
-function beginFinalMemory(ms){closeModal();remember=true;finalMemoryStart=performance.now();recEnd=finalMemoryStart+ms;toast(scene==='gabo'?'Recuerdo · Las promesas de 2022':'El museo despierta');sound(420,.35);}
+function beginFinalMemory(ms){closeModal();finalLastTone=-1;remember=true;finalMemoryStart=performance.now();recEnd=finalMemoryStart+ms;toast(scene==='gabo'?'Recuerdo · Las promesas de 2022':'El museo despierta');sound(420,.35);}
 function gaboDebrief(){
  dialogue('Marcela Pedraza','marcela',['Los documentos hablan de pasivos y anuncios de recuperación. Hay que comprobar qué se ejecutó y qué quedó pendiente.','Investigador: Entonces, ¿no hay un solo culpable?','En nuestra investigación aparecen muchos factores: un modelo costoso, presupuestos insuficientes, promesas que no se cumplieron y una ciudad que dejó de preguntar.','Recoge la máquina de escribir. El relato une todas las memorias.'],()=>{gaboDebriefed=true;save(true);toast('Sexta pista recuperada · expediente completo');});
 }
@@ -1165,6 +1165,24 @@ function drawFinalChapter(){
  if(remember)worldText('E / Enter para continuar',320,346,10,'#ead3a7');
  if(near&&!dlg&&!modalType&&!remember){const [u,v]=iso(near.x+.5,near.y+.5,['npc','door','document'].includes(near.type)?58:42);g.font='bold 10px monospace';const w=g.measureText(near.name).width+12;rect(u-w/2,v-7,w,13,'#202333ee');worldText(near.name,u,v+3);}
 }
+
+let finalLastTone=-1;
+function drawMuseumMontage(){
+ const elapsed=Math.max(0,performance.now()-finalMemoryStart),i=Math.min(6,Math.floor(elapsed/4200));
+ if(i>=6){drawFinalChapter();return;}
+ const old={scene,p,remember,near,hover,path,walking},rooms=['nature','gente','palabra','accion','expresion','gabo'];
+ try{
+  scene=rooms[i];p={x:7,y:9,dir:0};remember=false;near=null;hover=null;path=[];walking=false;
+  if(i===0)original.draw();else if(i===1)drawPeople();else if(i===2)drawWord();else if(i===3||i===4)drawChapter09();else drawFinalChapter();
+  for(const [x,y,style] of [[3,8,'katia'],[6,9,'samuel'],[9,6,'ramon']]){const [u,v]=iso(x+.5,y+.5);sprite(g,u,v,style,1,Math.round(Math.sin(elapsed/300)));}
+ }finally{({scene,p,remember,near,hover,path,walking}=old);}
+ const phase=elapsed%4200,fade=Math.max(0,1-phase/500,1-(4200-phase)/500);
+ if(fade>0){g.save();g.globalAlpha=Math.min(.95,fade);rect(0,0,W,H,'#151b25');g.restore();}
+ rect(0,0,W,63,'#171d28c9');worldText('EL MUSEO DESPIERTA',320,28,18,'#ffe0a1');worldText(finalRoomLabels[i]+' · '+finalFragmentNames[i],320,47,11,'#f1d4a3');worldText('E / Enter para continuar',320,345,10,'#ead3a7');
+ const tone=Math.floor(elapsed/700);
+ if(tone!==finalLastTone){finalLastTone=tone;const seq=[262,330,392,440,392,330];sound(seq[tone%seq.length],.34);if(i===4)percussion(tone%3);}
+}
+
 const finalStyle=document.createElement('style');finalStyle.textContent='.doc-tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:10px 0}.doc-tabs .doc-selected{border:2px solid #e7c58e;background:#514637}.doc-paper{position:relative;min-height:230px;overflow:hidden;background:linear-gradient(130deg,#f0dfb9,#c6a77e);color:#43362c;border:3px double #8b704d;padding:18px 24px;box-shadow:inset 0 0 28px #a38762}.doc-paper h3{font:700 23px Georgia,serif;margin:8px 0}.modal .doc-paper p{color:#544438;font:16px/1.4 Georgia,serif;margin:5px 0}.doc-paper.dark-doc{background:#222735;color:#a9a9a9}.modal .doc-paper.dark-doc p,.doc-paper.dark-doc h3,.doc-paper.dark-doc .doc-label,.doc-paper.dark-doc .doc-stamp{color:#303643}.doc-label,.doc-stamp{font-size:10px;letter-spacing:.12em;color:#8b6745}.doc-stamp{margin-top:18px}.doc-paper aside{font-size:12px;margin-top:8px}.hidden-note{background:#fff0b9;padding:9px;margin:8px 0;border:1px solid #bca16f;font:italic 17px Georgia,serif;transform:rotate(-1deg)}.doc-tools{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.modal .logrow a,.modal details a{color:#f1ce8e}.modal details{margin:10px 0}.altar-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.altar-slot{display:flex;flex-direction:column;align-items:center;gap:5px;min-height:80px;text-align:center}.altar-slot b{font-size:24px;color:#e5c38a}.altar-slot small{font-size:10px;color:#d1c7b4}.altar-slot.placed{background:#4a674f;border-color:#a2bf8a;opacity:1;cursor:default}#altarMap svg{width:100%;max-height:210px}.end-page{text-align:center;background:radial-gradient(ellipse at top,#58472e,#202236 67%);padding:20px 10px}.end-page img{width:min(400px,85%);height:auto;margin:5px auto 28px}.end-page h2{font:500 clamp(28px,4vw,44px)/1.1 Georgia,serif!important;color:#f2d9aa;margin:18px auto!important;max-width:590px}.end-stats{padding:12px;border:1px solid #bda36c;color:#e8c78a;margin:16px 0}.end-page button{margin:5px}.primary:disabled{opacity:.45;cursor:default}@media(max-width:560px){.altar-slots{grid-template-columns:repeat(2,1fr)}.doc-paper{padding:14px}.doc-tabs button{font-size:10px}}';document.head.append(finalStyle);
 
 clearState();updateHUD();titleScreen();document.head.append(brandStyle);
