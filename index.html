@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Museo del Caribe — La memoria que se apagó</title><link rel="stylesheet" href="src/style.css"></head><body><main id="game"><canvas id="world" width="640" height="360" aria-label="Museo isométrico explorable"></canvas><div id="hud"><div class="top"><div class="panel"><div class="eyebrow">Museo del Caribe · 2026</div><div class="brand" id="roomTitle">Vestíbulo</div><div class="muted" id="progress">Fragmentos 0 / 6</div></div><div class="panel" id="objective"><b>OBJETIVO ACTUAL</b><br><span id="goal">Habla con Katia.</span></div></div><div class="bottom"><div><div class="panel controls"><kbd>W A S D</kbd> / flechas · mover<br><kbd>E</kbd> interactuar · <kbd>F</kbd> linterna<br>Clic en el suelo para caminar</div><div class="touch"><span></span><button data-move="up">↑</button><span></span><button data-move="left">←</button><button data-move="down">↓</button><button data-move="right">→</button></div></div><button id="action">E · Interactuar</button><div class="tools"><button id="flash">F · Luz</button><button id="archive">I · Archivo</button><button id="case">Tab · Expediente</button><button id="pause">☰</button></div></div></div><div id="toast" class="toast"></div><div id="dialog" class="panel dialog" hidden><canvas class="portrait" id="portrait" width="48" height="48"></canvas><div><h3 id="speaker"></h3><p id="speech"></p><div id="choices"></div><button id="next" class="primary">Continuar ›</button></div></div><div class="overlay" id="overlay"><section class="modal" id="modal"></section></div><div class="intro" id="intro"><div class="intro-content"><div class="eyebrow">Barranquilla · Una aventura de memoria</div><h1>Museo<br>del Caribe</h1><h2>La memoria que se apagó</h2><p>Seis años después del cierre, un investigador vuelve al museo. Entre objetos olvidados y recuerdos, comienza la búsqueda de lo que la ciudad perdió.</p><button id="start" class="primary">▶ Comenzar investigación</button><small>PROTOTIPO 0.7.1 · TRES SALAS JUGABLES</small></div></div></main>
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Museo del Caribe — La memoria que se apagó</title><link rel="stylesheet" href="src/style.css"><link rel="icon" type="image/svg+xml" href="assets/brand/simbolo-museo.svg"></head><body><main id="game"><canvas id="world" width="640" height="360" aria-label="Museo isométrico explorable"></canvas><div id="hud"><div class="top"><div class="panel"><div class="eyebrow">Museo del Caribe · 2026</div><div class="brand" id="roomTitle">Vestíbulo</div><div class="muted" id="progress">Fragmentos 0 / 6</div></div><div class="panel" id="objective"><b>OBJETIVO ACTUAL</b><br><span id="goal">Habla con Katia.</span></div></div><div class="bottom"><div><div class="panel controls"><kbd>W A S D</kbd> / flechas · mover<br><kbd>E</kbd> interactuar · <kbd>F</kbd> linterna<br>Clic en el suelo para caminar</div><div class="touch"><span></span><button data-move="up">↑</button><span></span><button data-move="left">←</button><button data-move="down">↓</button><button data-move="right">→</button></div></div><button id="action">E · Interactuar</button><div class="tools"><button id="flash">F · Luz</button><button id="archive">I · Archivo</button><button id="case">Tab · Expediente</button><button id="pause">☰</button></div></div></div><div id="toast" class="toast"></div><div id="dialog" class="panel dialog" hidden><canvas class="portrait" id="portrait" width="48" height="48"></canvas><div><h3 id="speaker"></h3><p id="speech"></p><div id="choices"></div><button id="next" class="primary">Continuar ›</button></div></div><div class="overlay" id="overlay"><section class="modal" id="modal"></section></div><div class="intro" id="intro"><div class="intro-content"><div class="eyebrow">Barranquilla · Una aventura de memoria</div><h1>Museo<br>del Caribe</h1><h2>La memoria que se apagó</h2><p>Seis años después del cierre, un investigador vuelve al museo. Entre objetos olvidados y recuerdos, comienza la búsqueda de lo que la ciudad perdió.</p><button id="start" class="primary">▶ Comenzar investigación</button><small>PROTOTIPO 0.7.2 · TRES SALAS JUGABLES</small></div></div></main>
 <script src="src/game.js"></script><script src="assets/sprites/concept-pixels.js?v=042"></script><script src="src/visual-packs.js?v=042"></script><script>
 
 /* v0.5 — Acto I, save slots and camera. Extension of the stable 0.4.2 engine. */
@@ -188,7 +188,7 @@ function museumFacade(){
   line(iso(i+.07,y+.04,15),iso(i+.07,y+.04,2),'#687c7d',1);
  }
  // Sign attached to the front slab, parallel to its slope.
- const [a,b]=iso(2.65,y+.15,39);g.save();g.translate(a,b);g.transform(1,.5,0,1,0,0);g.fillStyle='#5b5343';g.fillRect(0,-9,9,9);g.fillStyle='#d7c6a4';g.fillRect(2,-7,5,5);g.fillStyle='#5b5343';g.fillRect(3,-6,3,3);g.font='bold 7px monospace';g.textAlign='left';g.fillText('MUSEO DEL CARIBE',12,-2);g.restore();
+ const [a,b]=iso(2.55,y+.15,43);g.save();g.translate(a,b);g.transform(1,.5,0,1,0,0);paintMuseumLogo(g,0,-14,66,12);g.restore();
  // Roof parapet and ventilation housings.
  line(iso(x0,.05,h),iso(x1,.05,h),'#e0ceb0',2);
  line(iso(x1,.05,h),iso(x1,y,h),'#e4d3b4',2);
@@ -272,7 +272,7 @@ function exterior(){
   else if(o.type==='tree'){exteriorTree(o);}
   else if(o.type==='fountain'){plazaFountain(o);}
   else if(o.type==='board'){
-   block(o.x,o.y,.75,.2,29,'#b49a74','#454b56','#323641');worldText('MUSEO',u,v-24,7);
+   block(o.x,o.y,.75,.2,29,'#b49a74','#454b56','#323641');g.save();g.translate(u-12,v-28);g.transform(1,.5,0,1,0,0);rect(0,-2,26,8,'#d3bd96');paintMuseumLogo(g,1,0,24,4.3);g.restore();
   }else drawObj(o);
  }
  if(near&&!dlg&&!modalType){const [u,v]=iso(near.x+.5,near.y+.5,near.type==='npc'?49:near.type==='door'?35:near.type==='gate'?30:42);g.font='bold 10px monospace';const w=g.measureText(near.name).width+12;rect(u-w/2,v-7,w,13,'#202333ee');worldText(near.name,u,v+3);}
@@ -340,7 +340,7 @@ const setting=addButton(menu,'Configuración gráfica',()=>{const picker=intro.q
 addButton(menu,'Controles',()=>{openModal('controls','<h2>Controles</h2><p>WASD / flechas: caminar. Clic: ir a un punto o hablar. E: interactuar. F: luz. I: Archivo. Tab: Expediente. Esc: pausa. Usa + y − para el zoom.</p><button class="primary" id="close">Cerrar</button>');$('close').onclick=closeModal;});
 addButton(menu,'Modo desarrollador',()=>{openModal('dev','<h2>Prueba de escenas</h2><p>Esta sesión no modifica tu partida guardada.</p><div id="devOptions"></div><button class="secondary" id="close">Volver</button>');const dest=$('devOptions');for(const [name,room] of [['Exterior','exterior'],['Vestíbulo','lobby'],['Naturaleza','nature'],['Gente','gente'],['Palabra','palabra']])addButton(dest,name,()=>{const s={version:1,scene:room,player:room==='exterior'?{x:9,y:9}:room==='lobby'?{x:8,y:8}:{x:8,y:10},katia:room!=='exterior',ramon:room!=='exterior',entered:room!=='exterior',samuel:['nature','gente','palabra'].includes(room),flash:true,solved:['gente','palabra'].includes(room)?pieces.map(q=>q.id):[],natureTalk:['gente','palabra'].includes(room),completed:['gente','palabra'].includes(room),collected:['gente','palabra'].includes(room),peopleTalk:room==='palabra',peopleRestored:room==='palabra',peopleMemorySeen:room==='palabra',maskCollected:room==='palabra',peopleOrder:[0,1,2,3,4]};startGame('test',s);});$('close').onclick=closeModal;});
 addButton(menu,'Créditos',()=>{openModal('credits','<h2>Créditos</h2><p>Museo del Caribe: la memoria que se apagó.</p><p>Prototipo narrativo independiente. Escenarios y personajes recreados para la ficción. Datos históricos y financieros pendientes de verificación.</p><button class="primary" id="close">Volver</button>');$('close').onclick=closeModal;});
-intro.insertBefore(menu,small);cameraControls(intro);small.textContent='VERSIÓN 0.7.1 · TRES SALAS JUGABLES';
+intro.insertBefore(menu,small);cameraControls(intro);small.textContent='VERSIÓN 0.7.2 · TRES SALAS JUGABLES';
 const tools=document.querySelector('.tools'), saveLabel=document.createElement('span');saveLabel.id='saveState';saveLabel.className='muted';tools.append(saveLabel);
 pause=function(){
  original.pause();
@@ -362,7 +362,7 @@ window.addEventListener('pagehide',()=>save());
 setInterval(()=>{if(Date.now()-saveTime>1800){saveTime=Date.now();save();}},900);
 const css=document.createElement('style');css.textContent='.new-menu{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.new-menu .primary,.new-menu .secondary{margin:0;padding:8px 12px}.new-menu button:disabled{opacity:.42;cursor:default}.camera-options{display:flex;flex-wrap:wrap;gap:12px;color:#d7c7b4;font-size:12px;margin:9px 0}.camera-options label{display:flex;align-items:center;gap:4px}.camera-options select{background:#272b40;color:#f5e6ce;border:1px solid #9e8b70;padding:3px}#saveState{align-self:center}.intro:has(~.overlay.on){pointer-events:none}.overlay.on{z-index:30}.intro-content{padding-bottom:12px}.visual-picker[hidden]{display:none}.intro{align-items:safe center}.intro .primary{margin-top:7px}#devOptions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}@media(max-height:720px){.intro{align-items:flex-start}.intro h1{font-size:clamp(28px,5vw,48px)}.intro small{margin-top:8px}}';
 document.head.append(css);
-window.MuseoRelease={version:'0.7.1',saveStatus:()=>({testing,hasSave:!!readSave()}),camera:()=>({zoom,follow})};
+window.MuseoRelease={version:'0.7.2',saveStatus:()=>({testing,hasSave:!!readSave()}),camera:()=>({zoom,follow})};
 
 // v0.6 — Sala de la Gente. Original illustration cards and scene-specific exhibits.
 const peopleLayout=[
@@ -658,10 +658,10 @@ function titleScreen(){
  // Move existing nodes, not clones: this keeps all existing event handlers and pack selectors.
  const main=document.createElement('div');main.className='title-main';
  const header=document.createElement('div');header.className='title-kicker';
- header.innerHTML='<span class="title-emblem" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M3 29V3H29V25H9V9H23V19H15V15H19" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="miter"/></svg></span>';
+ header.innerHTML='';
  eyebrow.textContent='BARRANQUILLA · COLOMBIA';header.append(eyebrow);
  const label=document.createElement('div');label.className='title-edition';label.textContent='UNA AVENTURA DE MEMORIA';main.append(header,label,title,subtitle);
- title.innerHTML='Museo<span>del Caribe</span>';subtitle.textContent='La memoria que se apagó';
+ title.innerHTML='<img class="title-brand" src="assets/brand/museo-del-caribe-dark.svg" alt="Museo del Caribe" width="560" height="96">';subtitle.textContent='La memoria que se apagó';
  desc.textContent='Un museo cerrado. Seis fragmentos dispersos. Una ciudad que debe recordar.';main.append(desc);
  const line=document.createElement('div');line.className='title-rule';line.setAttribute('aria-hidden','true');main.append(line);
  const actions=document.createElement('nav');actions.className='title-actions';actions.setAttribute('aria-label','Menú principal');
@@ -678,7 +678,7 @@ function titleScreen(){
  action(settings,'⚙','Configuración','Gráficos y cámara','title-extra');
  action(controls,'⌨','Controles','Teclado y táctil','title-extra');
  action(dev,'⌘','Modo desarrollador','Probar escenas','title-extra');
- action(credits,'◇','Créditos','Sobre el proyecto','title-extra');
+ action(credits,'◇','Créditos','Equipo desarrollador','title-extra');credits.onclick=showTeamCredits;
  extras.append(settings,controls,dev,credits);actions.append(extras);main.append(actions);
  const panel=document.createElement('section');panel.className='title-settings';panel.id='titleSettings';panel.hidden=true;panel.setAttribute('aria-labelledby','titleSettingsHeading');
  const panelHead=document.createElement('div');panelHead.className='title-settings-head';panelHead.innerHTML='<div><div class="eyebrow">PERSONALIZA TU EXPERIENCIA</div><h3 id="titleSettingsHeading">Configuración gráfica</h3></div>';
@@ -687,24 +687,16 @@ function titleScreen(){
  settings.onclick=()=>toggleSettings(panel.hidden);settings.setAttribute('aria-expanded','false');settings.setAttribute('aria-controls','titleSettings');closeSettings.onclick=()=>toggleSettings(false);
  panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();toggleSettings(false);}});
  main.append(panel);
- const version=document.createElement('footer');version.className='title-footer';foot.textContent='V0.7.1 · PROTOTIPO';const availability=document.createElement('span');availability.textContent='3 CAPÍTULOS DISPONIBLES';version.append(foot,availability);main.append(version);
+ const version=document.createElement('footer');version.className='title-footer';foot.textContent='V0.7.2 · PROTOTIPO';const availability=document.createElement('span');availability.textContent='3 CAPÍTULOS DISPONIBLES';version.append(foot,availability);main.append(version);
  const hero=document.createElement('aside');hero.className='title-hero';hero.setAttribute('aria-label','Vista del exterior del museo en el juego');
- hero.innerHTML='<div class="hero-top"><span>PARQUE CULTURAL DEL CARIBE</span><span>ATLÁNTICO</span></div><div class="hero-frame"><canvas width="640" height="360" id="titlePreview" role="img" aria-label="Fachada isométrica del museo en el videojuego"></canvas><div class="hero-scan" aria-hidden="true"></div><div class="hero-location"><i></i> BARRANQUILLA, 2026</div></div><div class="hero-bottom"><div><span class="eyebrow">CAPÍTULO I</span><h3>El regreso</h3><p>La memoria aún espera detrás de esas puertas.</p></div><div class="hero-collection" aria-label="Tres de seis salas disponibles"><span>ARCHIVO DE MEMORIA</span><div class="hero-fragments" aria-hidden="true"><i class="available">♣</i><i class="available">◈</i><i class="available">▣</i><i>◇</i><i>◇</i><i>◇</i></div><small>3 / 6 SALAS JUGABLES</small></div></div>';
+ hero.innerHTML='<div class="hero-bottom"><div><span class="eyebrow">BARRANQUILLA, 2026 · CAPÍTULO I</span><h3>El regreso</h3><p>La memoria aún espera detrás de esas puertas.</p></div><div class="hero-collection" aria-label="Tres de seis salas disponibles"><span>ARCHIVO DE MEMORIA</span><div class="hero-fragments" aria-hidden="true"><i class="available">♣</i><i class="available">◈</i><i class="available">▣</i><i>◇</i><i>◇</i><i>◇</i></div><small>3 / 6 SALAS JUGABLES</small></div></div>';
  const layout=document.createElement('div');layout.className='title-layout';layout.append(main,hero);content.replaceChildren(layout);
- // Render an actual frame of the existing exterior. The original cover remains a backdrop.
- function refreshPreview(){
-  if(root.hidden||scene!=='exterior')return;
-  const preview=$('titlePreview');if(!preview)return;
-  try{const savedMark=mark;try{mark=()=>{};draw();}finally{mark=savedMark;}const ctx=preview.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,640,360);ctx.drawImage(c,0,0);preview.classList.add('ready');}catch(e){console.warn('Title preview:',e);}
- }
- requestAnimationFrame(refreshPreview);
- window.addEventListener('load',refreshPreview,{once:true});
  // Arrow navigation in the main menu; native buttons remain usable by Tab/Enter.
  actions.addEventListener('keydown',e=>{if(!['ArrowDown','ArrowUp'].includes(e.key))return;const items=[...actions.querySelectorAll('button:not(:disabled)')],i=items.indexOf(document.activeElement);if(i<0)return;e.preventDefault();items[(i+(e.key==='ArrowDown'?1:-1)+items.length)%items.length].focus();});
  const style=document.createElement('style');style.textContent=TITLE_STYLE;document.head.append(style);
 }
 const TITLE_STYLE=String.raw`
-#intro.title-screen{padding:clamp(18px,4.2vw,68px);align-items:center;justify-content:center;background:linear-gradient(100deg,#111923f7 0%,#111923ef 38%,#17272bd9 100%),url('assets/concept/portada.webp') center/cover;overflow:auto}
+#intro.title-screen{padding:clamp(18px,4.2vw,68px);align-items:center;justify-content:center;background:linear-gradient(100deg,#111923f7 0%,#111923ef 38%,#17272bd9 100%),url('assets/concept/menu-atardecer-v072.webp') center/cover;overflow:auto}
 #intro.title-screen::before{content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 78% 30%,#c9a96b19,transparent 63%),linear-gradient(0deg,#0a101b88,transparent 40%);z-index:0}
 .title-screen .intro-content{position:relative;max-width:1280px;width:100%;margin:auto;z-index:1;padding:0}
 .title-layout{display:grid;grid-template-columns:minmax(280px,420px) minmax(0,1fr);gap:clamp(28px,5vw,86px);align-items:center}
@@ -738,7 +730,7 @@ const TITLE_STYLE=String.raw`
 .title-settings .visual-picker{margin:12px 0 8px}.title-settings .visual-grid{gap:5px}.title-settings .visual-card{min-width:0}.title-settings .visual-card strong{font-size:10px}.title-settings .visual-card span{font-size:9px}.title-settings .camera-options{border-top:1px solid #a38b5f44;padding-top:9px}
 .title-hero{min-width:0;position:relative}
 .hero-top{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:11px;font-size:10px;font-weight:650;letter-spacing:.13em;color:#bcac90}
-.hero-frame{position:relative;aspect-ratio:16/10;overflow:hidden;border:1px solid #d2b78080;box-shadow:0 20px 65px #050a10aa;background:linear-gradient(0deg,#121b26,transparent 55%),url('assets/concept/portada.webp') center/cover}
+.hero-frame{position:relative;aspect-ratio:16/10;overflow:hidden;border:1px solid #d2b78080;box-shadow:0 20px 65px #050a10aa;background:linear-gradient(0deg,#121b26,transparent 55%),url('assets/concept/menu-atardecer-v072.webp') center/cover}
 .hero-frame::after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 50px #101821bb;border:5px solid #0d151d55}
 #titlePreview{width:100%;height:100%;object-fit:cover;object-position:center;image-rendering:pixelated;opacity:0;transition:opacity .6s ease}
 #titlePreview.ready{opacity:1}
@@ -759,6 +751,58 @@ const TITLE_STYLE=String.raw`
 @media(prefers-reduced-motion:reduce){.title-action,#titlePreview{transition:none}.title-action:hover:not(:disabled){transform:none}}
 `;
 
-clearState();updateHUD();titleScreen();
+
+// v0.7.2 — approved cover art, team credits, and the museum mark.
+const museumLogoImage=new Image();museumLogoImage.src='assets/brand/museo-del-caribe.svg';
+function paintMuseumLogo(ctx,x,y,w,h){
+ if(museumLogoImage.complete&&museumLogoImage.naturalWidth){ctx.drawImage(museumLogoImage,x,y,w,h);return;}
+ // Monochrome fallback for the first frame, in the same square-spiral geometry.
+ ctx.save();ctx.translate(x,y);ctx.scale(w/560,h/96);ctx.strokeStyle='#302d2a';ctx.lineWidth=5;
+ for(const p of [[[8,72],[20,72],[20,12],[123,12],[123,74]],[[55,86],[55,25],[110,25],[110,72],[81,72],[81,41],[69,41],[69,86],[550,86]]]){ctx.beginPath();p.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.stroke();}
+ ctx.fillStyle='#a76b31';ctx.font='bold 52px Arial';ctx.textAlign='left';ctx.fillText('MUSEO DEL CARIBE',137,73,412);ctx.restore();
+}
+// Add the same mark to the existing lobby sign and HUD, retaining textual labels.
+const baseDrawObj072=drawObj;
+drawObj=function(o){baseDrawObj072(o);if(o.type==='sign'){const [u,v]=iso(o.x+.09,o.y+.26,39);g.save();g.translate(u,v);g.transform(1,.5,0,1,0,0);rect(-2,-1,20,7,'#d1bd96');paintMuseumLogo(g,0,0,17,3);g.restore();}};
+function showTeamCredits(){
+ const names=['Ignacio Acuña','Angeles Castaño','María José Paternina','Karina de la Hoz','Liz Amador'];
+ const cards=names.map((name,i)=>'<article class="team-card"><div class="team-sprite" style="--sprite-pos:'+i*25+'%" role="img" aria-label="Personaje pixel art de '+name+'"></div><h3>'+name+'</h3></article>').join('');
+ openModal('teamCredits','<div class="team-credits"><header class="team-heading"><div class="team-kicker">CRÉDITOS</div><img class="team-logo" src="assets/brand/museo-del-caribe.svg" width="560" height="96" alt="Museo del Caribe"><h2>El equipo detrás de la memoria</h2><p>Creadores y desarrolladores de esta historia</p></header><div class="team-grid">'+cards+'</div><footer class="team-footer"><p>Proyecto narrativo independiente inspirado en el patrimonio cultural del Caribe colombiano.</p><button id="close" class="primary team-back">← Volver al menú</button></footer></div>');
+ $('modal').classList.add('team-modal');$('close').onclick=closeModal;$('close').focus();
+}
+const beforeTeamClose=closeModal;
+closeModal=function(){if(modalType==='teamCredits')$('modal').classList.remove('team-modal');beforeTeamClose();};
+window.addEventListener('keydown',e=>{if(!started&&modalType==='teamCredits'&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();closeModal();const b=document.querySelector('.title-extras .title-extra:last-child');b?.focus();}},true);
+const brandStyle=document.createElement('style');brandStyle.textContent=String.raw`
+#intro.title-screen{background:linear-gradient(90deg,#0b1625f2 0%,#0b1625df 21%,#0b1625a6 38%,#0b162528 63%,#0b16250b 100%),linear-gradient(0deg,#111722aa,transparent 33%),url('assets/concept/menu-atardecer-v072.webp') center center/cover no-repeat;}
+#intro.title-screen::before{background:none}
+.title-screen .title-kicker{margin-bottom:14px}
+#intro.title-screen h1{margin:10px 0 0;line-height:1}
+.title-brand{display:block;width:100%;height:auto;max-width:420px;filter:drop-shadow(0 2px 8px #080d17)}
+#intro.title-screen h2{font-family:Georgia,'Times New Roman',serif;font-size:clamp(21px,3vw,37px);line-height:1.13;margin:12px 0 16px;color:#f3d8a1;letter-spacing:-.025em;text-shadow:0 2px 10px #111827}
+.title-layout{min-height:min(700px,86dvh);align-items:center;grid-template-columns:minmax(280px,420px) minmax(0,1fr)}
+.title-hero{align-self:stretch;display:flex;align-items:flex-end;justify-content:flex-end}
+.hero-bottom{background:linear-gradient(90deg,#0a1524cc,#0d1828e8);padding:17px 20px;border:1px solid #c9ab775c;box-shadow:0 6px 30px #11172255;max-width:560px;width:100%;margin:0}
+.hero-bottom h3{font-size:27px}.hero-bottom .eyebrow{font-size:9px}
+.title-action{background:#172333db;border-color:#c09b645c;backdrop-filter:blur(3px)}
+.title-extra{background:#14202bdc}.title-footer{color:#d1c7b9}
+#modal.team-modal{width:min(1100px,96vw);padding:0;background:#e1ceb0;border:2px solid #b89560;color:#30281f;box-shadow:0 0 0 4px #171a20,0 24px 90px #000b}
+.team-credits{padding:clamp(16px,3vw,35px);background:radial-gradient(ellipse at 50% 0%,#fbebcd,#d2b896);position:relative}
+.team-heading{text-align:center}.team-kicker{display:inline-block;padding:6px 22px;background:#35281e;color:#f5deb0;border:2px solid #b28b51;box-shadow:0 0 0 2px #60462d;font:700 19px Georgia,serif;letter-spacing:.06em}
+.team-logo{display:block;width:min(410px,86%);height:auto;margin:16px auto 9px}
+#modal.team-modal h2{font:700 clamp(24px,3vw,36px) Georgia,serif;margin:12px 0 5px;color:#3b2b20}
+#modal.team-modal .team-heading p{font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin:0 0 22px;color:#6b523b}
+.team-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1.6vw,20px)}
+.team-card{min-width:0;background:#715034;border:2px solid #7c5937;box-shadow:0 0 0 2px #bd965f,0 6px 10px #72513540;padding:4px;display:flex;flex-direction:column;overflow:hidden}
+.team-sprite{width:100%;aspect-ratio:220/275;background-image:url('assets/concept/creditos-equipo-v072.webp');background-size:500% auto;background-position:var(--sprite-pos) bottom;background-repeat:no-repeat;image-rendering:pixelated;border:1px solid #e6c38c}
+.team-card h3{font:700 clamp(12px,1.6vw,19px)/1.2 Georgia,serif;color:#392b22;text-align:center;background:#f0dcb7;padding:10px 4px;margin:4px 0 0;display:grid;place-items:center;min-height:62px;border:1px solid #b38c59;flex:1}
+.team-footer{margin-top:20px;border-top:1px solid #a98b65;display:flex;justify-content:space-between;align-items:center;gap:15px}
+#modal.team-modal .team-footer p{font-size:12px;color:#6b523b;max-width:600px;margin:0}
+.team-back{white-space:nowrap;background:#3b2a21;color:#f5e1bd;border-color:#b99460;box-shadow:0 2px #8b6944}
+.team-back:hover{background:#553e2c}
+@media(max-width:940px){.hero-bottom{flex-direction:column;align-items:flex-start;max-width:320px}.title-layout{grid-template-columns:minmax(260px,360px) minmax(0,1fr)}}
+@media(max-width:700px){#intro.title-screen{background-position:62% center;background-image:linear-gradient(0deg,#0c1625f4 0%,#0c1625e8 55%,#0c16256c 100%),url('assets/concept/menu-atardecer-v072.webp')}.title-layout{min-height:auto;grid-template-columns:1fr;gap:20px}.title-hero{min-height:185px;background:url('assets/concept/menu-atardecer-v072.webp') center/cover;border:1px solid #bca16f77}.hero-bottom{max-width:100%;flex-direction:row;align-items:flex-end;padding:12px}.hero-bottom h3{font-size:20px}.hero-bottom p{display:none}.team-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.team-card h3{min-height:44px;font-size:16px}.team-footer{align-items:flex-start;flex-direction:column}.team-heading p{letter-spacing:.03em!important}}
+@media(max-width:380px){.hero-bottom{flex-direction:column;align-items:flex-start}}
+`;clearState();updateHUD();titleScreen();document.head.append(brandStyle);
 })();
 </script></body></html>
