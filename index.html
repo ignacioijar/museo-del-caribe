@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Museo del Caribe — La memoria que se apagó</title><link rel="stylesheet" href="src/style.css"></head><body><main id="game"><canvas id="world" width="640" height="360" aria-label="Museo isométrico explorable"></canvas><div id="hud"><div class="top"><div class="panel"><div class="eyebrow">Museo del Caribe · 2026</div><div class="brand" id="roomTitle">Vestíbulo</div><div class="muted" id="progress">Fragmentos 0 / 6</div></div><div class="panel" id="objective"><b>OBJETIVO ACTUAL</b><br><span id="goal">Habla con Katia.</span></div></div><div class="bottom"><div><div class="panel controls"><kbd>W A S D</kbd> / flechas · mover<br><kbd>E</kbd> interactuar · <kbd>F</kbd> linterna<br>Clic en el suelo para caminar</div><div class="touch"><span></span><button data-move="up">↑</button><span></span><button data-move="left">←</button><button data-move="down">↓</button><button data-move="right">→</button></div></div><button id="action">E · Interactuar</button><div class="tools"><button id="flash">F · Luz</button><button id="archive">I · Archivo</button><button id="case">Tab · Expediente</button><button id="pause">☰</button></div></div></div><div id="toast" class="toast"></div><div id="dialog" class="panel dialog" hidden><canvas class="portrait" id="portrait" width="48" height="48"></canvas><div><h3 id="speaker"></h3><p id="speech"></p><div id="choices"></div><button id="next" class="primary">Continuar ›</button></div></div><div class="overlay" id="overlay"><section class="modal" id="modal"></section></div><div class="intro" id="intro"><div class="intro-content"><div class="eyebrow">Barranquilla · Una aventura de memoria</div><h1>Museo<br>del Caribe</h1><h2>La memoria que se apagó</h2><p>Seis años después del cierre, un investigador vuelve al museo. Entre objetos olvidados y recuerdos, comienza la búsqueda de lo que la ciudad perdió.</p><button id="start" class="primary">▶ Comenzar investigación</button><small>PROTOTIPO 0.5 · AVENTURA ISOMÉTRICA · UNA SALA JUGABLE</small></div></div></main>
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Museo del Caribe — La memoria que se apagó</title><link rel="stylesheet" href="src/style.css"></head><body><main id="game"><canvas id="world" width="640" height="360" aria-label="Museo isométrico explorable"></canvas><div id="hud"><div class="top"><div class="panel"><div class="eyebrow">Museo del Caribe · 2026</div><div class="brand" id="roomTitle">Vestíbulo</div><div class="muted" id="progress">Fragmentos 0 / 6</div></div><div class="panel" id="objective"><b>OBJETIVO ACTUAL</b><br><span id="goal">Habla con Katia.</span></div></div><div class="bottom"><div><div class="panel controls"><kbd>W A S D</kbd> / flechas · mover<br><kbd>E</kbd> interactuar · <kbd>F</kbd> linterna<br>Clic en el suelo para caminar</div><div class="touch"><span></span><button data-move="up">↑</button><span></span><button data-move="left">←</button><button data-move="down">↓</button><button data-move="right">→</button></div></div><button id="action">E · Interactuar</button><div class="tools"><button id="flash">F · Luz</button><button id="archive">I · Archivo</button><button id="case">Tab · Expediente</button><button id="pause">☰</button></div></div></div><div id="toast" class="toast"></div><div id="dialog" class="panel dialog" hidden><canvas class="portrait" id="portrait" width="48" height="48"></canvas><div><h3 id="speaker"></h3><p id="speech"></p><div id="choices"></div><button id="next" class="primary">Continuar ›</button></div></div><div class="overlay" id="overlay"><section class="modal" id="modal"></section></div><div class="intro" id="intro"><div class="intro-content"><div class="eyebrow">Barranquilla · Una aventura de memoria</div><h1>Museo<br>del Caribe</h1><h2>La memoria que se apagó</h2><p>Seis años después del cierre, un investigador vuelve al museo. Entre objetos olvidados y recuerdos, comienza la búsqueda de lo que la ciudad perdió.</p><button id="start" class="primary">▶ Comenzar investigación</button><small>PROTOTIPO 0.5.1 · AVENTURA ISOMÉTRICA · UNA SALA JUGABLE</small></div></div></main>
 <script src="src/game.js"></script><script src="assets/sprites/concept-pixels.js?v=042"></script><script src="src/visual-packs.js?v=042"></script><script>
 
 /* v0.5 — Acto I, save slots and camera. Extension of the stable 0.4.2 engine. */
@@ -39,19 +39,20 @@ function clearState(){
 }
 function snapCamera(){actual=1;tx=0;ty=0;}
 const ext=[
- {x:3,y:0,type:'facade'},{x:8,y:0,type:'sidewing'},
  {x:5,y:3,type:'gate',name:'Puerta principal'},
- {x:9,y:2,type:'door',name:'Acceso lateral'},
+ {x:9,y:3,type:'door',name:'Acceso lateral'},
  {x:8,y:4,type:'npc',name:'Ramón',style:'ramon'},
  {x:6,y:7,type:'npc',name:'Katia',style:'katia'},
- {x:1,y:5,type:'plant'},{x:1,y:9,type:'plant'},{x:10,y:9,type:'plant'},
- {x:2,y:7,type:'bench'},{x:9,y:6,type:'bench'},
- {x:3,y:10,type:'board',name:'Cartel del museo'}
+ {x:1,y:5,type:'tree'},{x:10,y:8,type:'tree'},
+ {x:1,y:9,type:'plant'},{x:11,y:10,type:'plant'},
+ {x:3,y:5,type:'bench'},{x:7,y:5,type:'bench'},
+ {x:3,y:8,type:'bench'},{x:8,y:8,type:'bench'},
+ {x:1,y:10,type:'fountain'},{x:3,y:10,type:'board',name:'Cartel del museo'}
 ];
 layouts.exterior=ext;
 layouts.lobby=layouts.lobby.filter(o=>o.name!=='Katia'&&o.name!=='Ramón');
 blocked=function(x,y){
- if(scene==='exterior'&&((x>=3&&x<=7&&y<=2)||(x>=8&&x<=10&&y===0)||(x===2&&y===8)||(x===9&&y===7)))return true;
+ if(scene==='exterior'&&((x>=2&&x<=10&&y<=2)||(x===0&&y>=9)||(x===1&&y===11)||(x===10&&y===9)))return true;
  return original.blocked(x,y);
 };
 goal=function(){
@@ -95,58 +96,176 @@ advance=function(){original.advance();if(!dlg)save(true);};
 $('next').onclick=advance;
 const oldMove=move;move=function(key){if(path.length)return;oldMove(key);};
 function worldText(t,x,y,size=10,color='#f0d3a0'){g.font='bold '+size+'px monospace';g.textAlign='center';g.fillStyle=color;g.fillText(t,Math.round(x),Math.round(y));}
-function exterior(){
- rect(0,0,W,H,'#26323b');
- // Plaza, surrounding dark pavement and warm stone tiles.
- poly([iso(0,0),iso(N,0),iso(N,N),iso(0,N)],'#7c796a','#302e35');
- poly([iso(0,N),iso(N,N),[...iso(N,N)].map((v,i)=>v+(i?12:0)),[...iso(0,N)].map((v,i)=>v+(i?12:0))],'#494b49');
- for(let y=0;y<N;y++)for(let x=0;x<N;x++){
-  const pts=[iso(x,y),iso(x+1,y),iso(x+1,y+1),iso(x,y+1)];
-  const grass=(x<2&&y>3)||(x>=10&&y>7);
-  const palette=grass?['#50624b','#617052','#56654c']:['#948877','#a1937e','#82796f','#9e917e'];
-  poly(pts,palette[Math.floor(noise(x,y,3)*palette.length)],grass?'#435343':'#756c63');
-  if(!grass&&(x+y)%4===0)texturedFace(pts,'stone',palette[1],.27);
-  const [u,v]=iso(x+.5,y+.5);
-  for(let j=0;j<3;j++)rect(u+noise(x,y,j+30)*19-10,v+noise(x,y,j+40)*8-4,2,1,grass?'#9b9c5d':'#d4bda348');
- }
- for(let x=0;x<N;x++){line(iso(x,11),iso(x+1,11),'#c6b89d',2);}
- // A stylised brick facade, deliberately not an architectural survey.
- function building(x,y,w,d,h){
-  block(x,y,w,d,h,'#c0a17e','#93654d','#775045');
-  let A=iso(x,y+d,h),B=iso(x+w,y+d,h),C=iso(x+w,y+d),D=iso(x,y+d);
-  texturedFace([A,B,C,D],'wood','#98694e',.20);
-  for(let z=4;z<h;z+=6){line(iso(x,y+d,z),iso(x+w,y+d,z),'#65483f88');line(iso(x+w,y,z),iso(x+w,y+d,z),'#4b383788');}
-  for(let i=x+.55;i<x+w-.55;i+=1.15){
-   const z=h-14;
-   poly([iso(i,y+d,z),iso(i+.64,y+d,z),iso(i+.64,y+d,z-19),iso(i,y+d,z-19)],'#354a50','#503c38');
-   line(iso(i+.32,y+d,z),iso(i+.32,y+d,z-19),'#7d8981',2);
-   line(iso(i,y+d,z-9),iso(i+.64,y+d,z-9),'#7d8981');
+// v0.5.1 — Original procedural pixel-art reconstruction from the facade references.
+// Separate texture canvases keep the masonry detail inexpensive to render.
+const facadeMaterials={};
+function facadeTexture(kind){
+ if(facadeMaterials[kind])return facadeMaterials[kind];
+ const a=document.createElement('canvas');a.width=128;a.height=128;
+ const q=a.getContext('2d');
+ const pal=kind==='shade'?['#80766a','#9a8d75','#aa9b80','#bbae93','#c6b89a']:kind==='roof'?['#9b8c78','#b1a18a','#c2b29c','#d4c3a5','#dbceb3']:['#ac9674','#bca687','#d1bd98','#decca7','#e8d8b7'];
+ q.fillStyle=pal[1];q.fillRect(0,0,128,128);
+ let seed=kind.length*911+17;
+ const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ for(let y=0,row=0;y<128;y+=8,row++){
+  for(let x=-(row%2)*12;x<128;){
+   const w=[12,16,20,24][Math.floor(rnd()*4)];
+   const base=pal[1+Math.floor(rnd()*4)];
+   q.fillStyle=pal[0];q.fillRect(x,y,w,8);
+   q.fillStyle=base;q.fillRect(x+1,y+1,w-1,7);
+   q.fillStyle=pal[4];q.fillRect(x+1,y+1,w-2,1);
+   for(let k=0;k<5;k++){q.fillStyle=pal[Math.floor(rnd()*pal.length)];q.globalAlpha=.28;q.fillRect(x+2+Math.floor(rnd()*(w-3)),y+2+Math.floor(rnd()*5),1+Math.floor(rnd()*3),1);}
+   q.globalAlpha=1;x+=w;
   }
-  line(iso(x,y+d,h),iso(x+w,y+d,h),'#e2ba86',3);
  }
- building(3,0,5,2.8,73);building(8,0,3,1,49);
- const [sx,sy]=iso(5.4,2.8,46);rect(sx-48,sy-6,96,13,'#3e3535');worldText('MUSEO DEL CARIBE',sx,sy+3,9);
+ facadeMaterials[kind]=a;return a;
+}
+function facadeFace(pts,kind,base){
+ poly(pts,base);
+ const [a,b,cc,d]=pts,im=facadeTexture(kind);
+ g.save();g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.clip();
+ g.transform((b[0]-a[0])/128,(b[1]-a[1])/128,(d[0]-a[0])/128,(d[1]-a[1])/128,a[0],a[1]);
+ g.imageSmoothingEnabled=false;g.drawImage(im,0,0);g.restore();
+}
+function frontFace(x1,x2,y,z1,z2){return [iso(x1,y,z2),iso(x2,y,z2),iso(x2,y,z1),iso(x1,y,z1)];}
+function sideFace(x,y1,y2,z1,z2){return [iso(x,y1,z2),iso(x,y2,z2),iso(x,y2,z1),iso(x,y1,z1)];}
+function museumFacade(){
+ const y=3.05,x0=2.1,x1=10.65,h=122;
+ // Deep dark glass/louver core and pale flat roof slab.
+ poly(frontFace(x0,x1,y,0,h),'#252f38','#292b30');
+ poly(sideFace(x1,.05,y,0,h),'#252e35','#252a30');
+ const roof=[iso(x0,.05,h),iso(x1,.05,h),iso(x1,y,h),iso(x0,y,h)];
+ facadeFace(roof,'roof','#c8b99d');
+ // Horizontal louvers and floor slabs; the slim central slit stays dark.
+ for(let z=5;z<h-3;z+=3){
+  line(iso(x0,y,z),iso(x1,y,z),'#657071',1);
+  line(iso(x1,.05,z),iso(x1,y,z),'#596568',1);
+ }
+ for(let z=22;z<h;z+=24){
+  line(iso(x0,y,z),iso(x1,y,z),'#929697',2);
+  line(iso(x1,.05,z),iso(x1,y,z),'#858c8c',2);
+ }
+ for(let i=0;i<4;i++)line(iso(8.35+i*.63,y,0),iso(8.35+i*.63,y,h-4),'#27333b',2);
+ // Bright diagonals visible through the circulation screen.
+ const accents=['#c4a655','#b96945','#5d8977','#557eac'];
+ accents.forEach((col,i)=>{const z=28+i*23;line(iso(8.45,y+.01,z),iso(9.3,y+.01,z+10),col,3);line(iso(8.45,y+.01,z+1),iso(9.3,y+.01,z+11),'#e4cb9c55',1);});
+ // Main stone-clad masses: broad panel, vertical slot, narrow projecting tower.
+ function slab(a,b,bottom,top,depth){
+  const yy=y+depth;
+  facadeFace(frontFace(a,b,yy,bottom,top),'light','#cbb694');
+  facadeFace(sideFace(b,y,yy,bottom,top),'shade','#9b8b72');
+  facadeFace([iso(a,y,top),iso(b,y,top),iso(b,yy,top),iso(a,yy,top)],'roof','#d4c3a3');
+  line(iso(a,yy,top),iso(b,yy,top),'#eadbb9',2);
+  line(iso(a,yy,bottom),iso(b,yy,bottom),'#786c5b',2);
+ }
+ slab(x0,6.18,23,118,.13);
+ slab(6.64,8.26,23,122,.26);
+ // Distinct outer rectangular frame on the glazed side.
+ facadeFace(frontFace(8.26,x1,y+.05,115,122),'light','#d9c7a7');
+ facadeFace(sideFace(x1,.05,y,115,122),'shade','#af9f83');
+ facadeFace(sideFace(x1,.05,.31,0,115),'shade','#ad9a7d');
+ // Side panel suspended within the dark screen, with a recessed window.
+ facadeFace(sideFace(x1,.52,2.43,20,97),'shade','#aa9b82');
+ poly(sideFace(x1,1.18,1.5,31,81),'#625e57','#554f47');
+ poly(sideFace(x1,1.83,2.08,62,78),'#d3c6ae','#8e8474');
+ poly(sideFace(x1,1.9,2.02,64,76),'#37434a');
+ // Floating canopy and recessed ground-floor entrance.
+ facadeFace(frontFace(x0-.24,8.32,y+.29,18,23),'light','#d3c3a5');
+ facadeFace([iso(x0-.24,y,23),iso(8.32,y,23),iso(8.32,y+.29,23),iso(x0-.24,y+.29,23)],'roof','#dbcdb0');
+ for(const i of [2.45,4.03,7.42])facadeFace(frontFace(i,i+.38,y+.05,0,18),'shade','#aca18e');
+ for(let i=4.48;i<7.2;i+=.56){
+  poly(frontFace(i,i+.49,y+.03,0,17),'#293c46','#6d6d65');
+  line(iso(i+.07,y+.04,15),iso(i+.07,y+.04,2),'#687c7d',1);
+ }
+ // Sign attached to the front slab, parallel to its slope.
+ const [a,b]=iso(2.65,y+.15,39);g.save();g.translate(a,b);g.transform(1,.5,0,1,0,0);g.fillStyle='#5b5343';g.fillRect(0,-9,9,9);g.fillStyle='#d7c6a4';g.fillRect(2,-7,5,5);g.fillStyle='#5b5343';g.fillRect(3,-6,3,3);g.font='bold 7px monospace';g.textAlign='left';g.fillText('MUSEO DEL CARIBE',12,-2);g.restore();
+ // Roof parapet and ventilation housings.
+ line(iso(x0,.05,h),iso(x1,.05,h),'#e0ceb0',2);
+ line(iso(x1,.05,h),iso(x1,y,h),'#e4d3b4',2);
+ block(6.9,.48,.72,.55,7,'#dbcfb9','#b8aa96','#8f8577',h);
+ block(8.2,.55,.85,.55,5,'#c9c1b0','#a39c8f','#827d72',h);
+}
+function exteriorTree(o){
+ const [u,v]=iso(o.x+.5,o.y+.5);
+ poly([[u-13,v+1],[u+8,v-5],[u+25,v+1],[u+6,v+8]],'#3f443e66');
+ block(o.x+.05,o.y+.05,.9,.9,5,'#b2a189','#9a8b77','#7b705e');
+ const soil=iso(o.x+.5,o.y+.5,6);poly([[soil[0],soil[1]-6],[soil[0]+12,soil[1]],[soil[0],soil[1]+6],[soil[0]-12,soil[1]]],'#655e43');
+ rect(u-2,v-42,5,38,'#66503d');rect(u-2,v-40,2,31,'#9a7855');line([u,v-27],[u-10,v-43],'#69513b',3);line([u+1,v-31],[u+12,v-46],'#765a40',3);
+ for(let layer=0;layer<3;layer++)for(let k=0;k<13;k++){
+  const a=k*2.399+layer*.4,r=5+noise(o.x,o.y,k+layer*20)*14,xx=u+Math.cos(a)*r,yy=v-43+Math.sin(a)*r*.53-layer*4;
+  const col=[['#394b37','#425a3d','#536b42'],['#4e6740','#607947','#758b4b'],['#71874b','#83964e','#9ca35d']][layer][k%3];
+  poly([[xx-7,yy],[xx-5,yy-5],[xx+3,yy-7],[xx+8,yy-3],[xx+9,yy+3],[xx+3,yy+7],[xx-5,yy+5]],col);
+  rect(xx-3,yy-4,3,1,layer===2?'#c2ba6a':'#849653');
+ }
+}
+function plazaBench(o){
+ const [u,v]=iso(o.x+.5,o.y+.5);
+ poly([[u-13,v],[u+1,v-6],[u+19,v+1],[u+6,v+7]],'#3b333c55');
+ for(const k of [.16,.68])block(o.x+k,o.y+.28,.14,.34,5,'#5d514b','#4b403d','#3d3537');
+ block(o.x+.03,o.y+.22,.94,.46,3,'#976a50','#66463a','#4d3935',5);
+ for(let j=0;j<3;j++)line(iso(o.x+.07,o.y+.27+j*.14,8),iso(o.x+.93,o.y+.27+j*.14,8),j===1?'#ba8966':'#503f38');
+}
+function plazaFountain(o){
+ const x=o.x-.7,y=o.y+.06;
+ block(x,y,1.56,1.68,4,'#b6a58b','#978a77','#766c60');
+ poly([iso(x+.1,y+.1,5),iso(x+1.46,y+.1,5),iso(x+1.46,y+1.58,5),iso(x+.1,y+1.58,5)],'#496b77','#adc4bf');
+ for(let i=0;i<6;i++){const [u,v]=iso(x+.3+(i%2)*.7,y+.27+Math.floor(i/2)*.46,6);line([u-4,v],[u+5,v+2],'#88b4b7');rect(u-1,v-1,3,2,'#323f49');}
+ // The fountain remains inactive in the 2026 abandoned-museum scene.
+}
+function exterior(){
+ rect(0,0,W,H,'#34414b');
+ // Distant city silhouettes and vegetation, outside the walkable island.
+ for(let i=0;i<11;i++){const x=19+i*58,h=25+Math.floor(noise(i,2,8)*39);rect(x,52-h,38,h,'#46545a');rect(x+4,54-h,29,2,'#77807b');for(let j=0;j<4;j++)rect(x+6,60-h+j*8,21,2,'#35464e');}
+ poly([iso(0,0),iso(N,0),iso(N,N),iso(0,N)],'#89695f','#4a4644');
+ poly([iso(0,N),iso(N,N),[...iso(N,N)].map((v,i)=>v+(i?12:0)),[...iso(0,N)].map((v,i)=>v+(i?12:0))],'#614b45');
+ poly([iso(N,0),iso(N,N),[...iso(N,N)].map((v,i)=>v+(i?12:0)),[...iso(N,0)].map((v,i)=>v+(i?12:0))],'#524544');
+ // Red terracotta paving and pale forecourt, as in the photographs.
+ for(let yy=0;yy<N;yy++)for(let xx=0;xx<N;xx++){
+  const pale=yy===11||xx===0, pal=pale?['#9d9383','#b0a38e','#b9ac97','#a79b8a']:['#90675a','#a77b6b','#b48875','#9c7163'];
+  const shade=pal[Math.floor(noise(xx,yy,3)*4)];
+  const pts=[iso(xx,yy),iso(xx+1,yy),iso(xx+1,yy+1),iso(xx,yy+1)];
+  poly(pts,shade,pale?'#81796e':'#76584f');
+  if((xx+yy)%3===0)texturedFace(pts,'stone',shade,.12);
+  line(iso(xx+.5,yy),iso(xx+.5,yy+1),pale?'#c3b59e66':'#d3a38b55');
+  line(iso(xx,yy+.5),iso(xx+1,yy+.5),pale?'#746e6666':'#79554b77');
+  const [u,v]=iso(xx+.5,yy+.5);for(let j=0;j<3;j++)rect(u+noise(xx,yy,j+30)*19-10,v+noise(xx,yy,j+40)*8-4,2,1,'#dbc2a348');
+ }
+ // Wide front stairs, kept outside the playable tile plane.
+ for(let k=0;k<3;k++){
+  const a=iso(2,12+k*.23,-k*3),b=iso(10,12+k*.23,-k*3),cc=iso(10,12+(k+1)*.23,-k*3),d=iso(2,12+(k+1)*.23,-k*3);
+  poly([a,b,cc,d],'#a98a78','#785d53');
+  line(d,cc,'#d1b39b',2);
+ }
+ // Low limestone boundary walls; the near edges remain open for movement.
+ for(let i=1;i<9;i++){block(.02,i,.12,.99,9,'#c4b49c','#a19683','#8a7d6e');}
+ // Building shadow on the rear of the plaza.
+ poly([iso(2,3.05),iso(10.7,3.05),iso(11.1,5.2),iso(3.4,4.8)],'#372f3d32');
+ museumFacade();
  if(hover&&walkable(hover.x,hover.y)&&started&&!dlg&&!modalType)poly([iso(hover.x,hover.y),iso(hover.x+1,hover.y),iso(hover.x+1,hover.y+1),iso(hover.x,hover.y+1)],'#4e93c55c','#8ac6df');
  for(const q of path)poly([iso(q.x+.15,q.y+.15),iso(q.x+.85,q.y+.15),iso(q.x+.85,q.y+.85),iso(q.x+.15,q.y+.85)],'#327eae72','#74c9e2');
- const objs=ext.filter(o=>!['facade','sidewing'].includes(o.type)).concat([{x:p.x,y:p.y,type:'player'}]).sort((a,b)=>a.x+a.y-b.x-b.y);
+ const objs=ext.concat([{x:p.x,y:p.y,type:'player'}]).sort((a,b)=>a.x+a.y-b.x-b.y);
  for(const o of objs){
   const [u,v]=iso(o.x+.5,o.y+.5);
   if(o.type==='player'){
-   poly([iso(p.x+.12,p.y+.12),iso(p.x+.88,p.y+.12),iso(p.x+.88,p.y+.88),iso(p.x+.12,p.y+.88)],'#296eab','#83d4ed');
+   poly([iso(p.x+.12,p.y+.12),iso(p.x+.88,p.y+.12),iso(p.x+.88,p.y+.88),iso(p.x+.12,p.y+.88)],'#296eab88','#83d4ed');
    sprite(g,u,v,'player',1,walking?Math.round(Math.sin(Date.now()/75)):0);
   }else if(o.type==='npc'){
    sprite(g,u,v,o.style);if((o.name==='Katia'&&!katia)||(o.name==='Ramón'&&katia&&!ramon))mark(u,v-47,'!');
-  }else if(o.type==='gate'){
-   block(o.x,o.y,1,.2,36,'#b8a58b','#54545a','#3e4248');
-   for(let i=0;i<5;i++)line(iso(o.x+.08+i*.19,o.y+.22,2),iso(o.x+.08+i*.19,o.y+.22,35),'#242c35',2);
-   line(iso(o.x,o.y+.24,13),iso(o.x+1,o.y+.24,25),'#d1ae57',3);
-  }else if(o.type==='bench'){
-   block(o.x,o.y,.8,1.35,8,'#b3966e','#735744','#51423b');block(o.x,o.y,.12,1.35,17,'#b3966e','#735744','#51423b');
-  }else if(o.type==='board'){
-   block(o.x,o.y,.75,.2,34,'#b49a74','#454b56','#323641');worldText('MUSEO',u,v-27,8);
-  }else{drawObj(o);if(o.type==='door'&&ramon)mark(u,v-64,'›');}
+  }else if(o.type==='gate'||o.type==='door'){
+   // Both interactive doors are attached to the base, not floating in the plaza.
+   const x=o.x+.02,yy=o.y+.08;
+   poly(frontFace(x,x+.96,yy,0,18),'#263841','#827e6d');
+   for(let i=0;i<4;i++)line(iso(x+i*.3,yy,1),iso(x+i*.3,yy,17),'#686e70',1);
+   if(o.type==='gate'){line(iso(x,yy+.01,5),iso(x+.96,yy+.01,13),'#c7a65c',2);line(iso(x,yy+.01,13),iso(x+.96,yy+.01,5),'#c7a65c',2);}
+   else{rect(u-1,v-10,2,2,ramon?'#b3d599':'#d1a869');if(ramon)mark(u,v-29,'›');}
+  }else if(o.type==='bench'){plazaBench(o);}
+  else if(o.type==='tree'){exteriorTree(o);}
+  else if(o.type==='fountain'){plazaFountain(o);}
+  else if(o.type==='board'){
+   block(o.x,o.y,.75,.2,29,'#b49a74','#454b56','#323641');worldText('MUSEO',u,v-24,7);
+  }else drawObj(o);
  }
- if(near&&!dlg&&!modalType){const [u,v]=iso(near.x+.5,near.y+.5,near.type==='npc'?49:near.type==='door'?61:42);g.font='bold 10px monospace';const w=g.measureText(near.name).width+12;rect(u-w/2,v-7,w,13,'#202333ee');worldText(near.name,u,v+3);}
+ if(near&&!dlg&&!modalType){const [u,v]=iso(near.x+.5,near.y+.5,near.type==='npc'?49:near.type==='door'?35:near.type==='gate'?30:42);g.font='bold 10px monospace';const w=g.measureText(near.name).width+12;rect(u-w/2,v-7,w,13,'#202333ee');worldText(near.name,u,v+3);}
 }
 function clamp(v,min,max){return Math.min(max,Math.max(min,v));}
 draw=function(){
@@ -170,7 +289,7 @@ const oldClick=c.onpointerdown;
 c.onpointerdown=e=>{
  if(scene==='exterior'&&started&&!dlg&&!modalType&&!remember){
   const q=pointer(e);
-  const o=ext.filter(o=>['board','gate'].includes(o.type)).find(o=>{const [x,y]=iso(o.x+.5,o.y+.5);return Math.abs(q.x-x)<17&&q.y>=y-42&&q.y<=y+6;});
+  const o=ext.filter(o=>['board','gate','door'].includes(o.type)).find(o=>{const [x,y]=iso(o.x+.5,o.y+.5);return Math.abs(q.x-x)<17&&q.y>=y-(o.type==='board'?36:24)&&q.y<=y+6;});
   if(o){approach(o);return;}
  }
  oldClick(e);
@@ -209,7 +328,7 @@ const setting=addButton(menu,'Configuración gráfica',()=>{const picker=intro.q
 addButton(menu,'Controles',()=>{openModal('controls','<h2>Controles</h2><p>WASD / flechas: caminar. Clic: ir a un punto o hablar. E: interactuar. F: luz. I: Archivo. Tab: Expediente. Esc: pausa. Usa + y − para el zoom.</p><button class="primary" id="close">Cerrar</button>');$('close').onclick=closeModal;});
 addButton(menu,'Modo desarrollador',()=>{openModal('dev','<h2>Prueba de escenas</h2><p>Esta sesión no modifica tu partida guardada.</p><div id="devOptions"></div><button class="secondary" id="close">Volver</button>');const dest=$('devOptions');for(const [name,room] of [['Exterior','exterior'],['Vestíbulo','lobby'],['Naturaleza','nature']])addButton(dest,name,()=>{const s={version:1,scene:room,player:room==='exterior'?{x:9,y:9}:room==='lobby'?{x:8,y:8}:{x:8,y:10},katia:room!=='exterior',ramon:room!=='exterior',entered:room!=='exterior',samuel:room==='nature',flash:true,solved:[]};startGame('test',s);});$('close').onclick=closeModal;});
 addButton(menu,'Créditos',()=>{openModal('credits','<h2>Créditos</h2><p>Museo del Caribe: la memoria que se apagó.</p><p>Prototipo narrativo independiente. Escenarios y personajes recreados para la ficción. Datos históricos y financieros pendientes de verificación.</p><button class="primary" id="close">Volver</button>');$('close').onclick=closeModal;});
-intro.insertBefore(menu,small);cameraControls(intro);small.textContent='PROTOTIPO 0.5 · ACTO I · GUARDADO LOCAL';
+intro.insertBefore(menu,small);cameraControls(intro);small.textContent='PROTOTIPO 0.5.1 · FACHADA DEL MUSEO · GUARDADO LOCAL';
 const tools=document.querySelector('.tools'), saveLabel=document.createElement('span');saveLabel.id='saveState';saveLabel.className='muted';tools.append(saveLabel);
 pause=function(){
  original.pause();
@@ -231,7 +350,7 @@ window.addEventListener('pagehide',()=>save());
 setInterval(()=>{if(Date.now()-saveTime>1800){saveTime=Date.now();save();}},900);
 const css=document.createElement('style');css.textContent='.new-menu{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.new-menu .primary,.new-menu .secondary{margin:0;padding:8px 12px}.new-menu button:disabled{opacity:.42;cursor:default}.camera-options{display:flex;flex-wrap:wrap;gap:12px;color:#d7c7b4;font-size:12px;margin:9px 0}.camera-options label{display:flex;align-items:center;gap:4px}.camera-options select{background:#272b40;color:#f5e6ce;border:1px solid #9e8b70;padding:3px}#saveState{align-self:center}.intro:has(~.overlay.on){pointer-events:none}.overlay.on{z-index:30}.intro-content{padding-bottom:12px}.visual-picker[hidden]{display:none}.intro{align-items:safe center}.intro .primary{margin-top:7px}#devOptions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}@media(max-height:720px){.intro{align-items:flex-start}.intro h1{font-size:clamp(28px,5vw,48px)}.intro small{margin-top:8px}}';
 document.head.append(css);
-window.MuseoRelease={version:'0.5',saveStatus:()=>({testing,hasSave:!!readSave()}),camera:()=>({zoom,follow})};
+window.MuseoRelease={version:'0.5.1',saveStatus:()=>({testing,hasSave:!!readSave()}),camera:()=>({zoom,follow})};
 clearState();updateHUD();
 })();
 </script></body></html>
