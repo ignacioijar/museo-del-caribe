@@ -287,7 +287,7 @@ function exterior(){
    for(let i=0;i<4;i++)line(iso(x+i*.3,yy,1),iso(x+i*.3,yy,17),'#686e70',1);
    if(o.type==='gate'){line(iso(x,yy+.01,5),iso(x+.96,yy+.01,13),'#c7a65c',2);line(iso(x,yy+.01,13),iso(x+.96,yy+.01,5),'#c7a65c',2);}
    else{rect(u-1,v-10,2,2,ramon?'#b3d599':'#d1a869');if(ramon)mark(u,v-29,'›');}
-  }else if(o.type==='cat11'){paintCat11(u,v,false);}else if(o.type==='bench'){plazaBench(o);}
+  }else if(o.type==='cat11'){if(collection11().cat<3)paintCat11(u,v,false);}else if(o.type==='bench'){plazaBench(o);}
   else if(o.type==='tree'){exteriorTree(o);}
   else if(o.type==='fountain'){plazaFountain(o);}
   else if(o.type==='board'){
@@ -1280,7 +1280,7 @@ function drawDetails11(){
  if(scene==='gabo'&&endingDone){const [u,v]=iso(butterfly11.x+.5,butterfly11.y+.5,32);const flap=Math.round(Math.sin(Date.now()/140)*2);rect(u-5,v-2,4+flap,4,'#f7d56d');rect(u+1,v-2,4+flap,4,'#f4cc51');rect(u,v-1,1,4,'#57432a');}
  if(collection11().cat===3&&scene!=='galeria'){const x=Math.max(0,Math.min(N-1,p.x+.30)),y=Math.max(0,Math.min(N-1,p.y+.60));const [u,v]=iso(x+.5,y+.5);paintCat11(u,v,true);}
 }
-function detailClick11(e){const q=pointer(e);if(fissureNear11()){const [u,v]=iso(.16,1.1,16);if(Math.abs(q.x-u)<18&&Math.abs(q.y-v)<28){galleryEnter11();return true;}}if(scene==='gabo'&&endingDone){const [u,v]=iso(butterfly11.x+.5,butterfly11.y+.5,32);if(Math.abs(q.x-u)<18&&Math.abs(q.y-v)<24){approach(butterfly11);return true;}}return false;}
+function detailClick11(e){const q=pointer(e);if(fissureNear11()){const [u,v]=iso(.16,1.1,16);if(Math.abs(q.x-u)<18&&Math.abs(q.y-v)<28){galleryEnter11();return true;}}if(scene==='gabo'&&endingDone){const [u,v]=iso(butterfly11.x+.5,butterfly11.y+.5,32);if(Math.abs(q.x-u)<18&&Math.abs(q.y-v)<24){approach(butterfly11);return true;}}if(scene==='galeria'){const o=paintings11.find(o=>{const [u,v]=iso(o.x+.5,o.y+.5);return Math.abs(q.x-u)<16&&q.y>=v-50&&q.y<=v+5;});if(o){approach(o);return true;}}return false;}
 function galleryArt11(i){const inner=[
  '<rect x="8" y="8" width="264" height="144" fill="#b5b8ad"/><path d="M22 124L82 32 127 103 182 25 253 122Z" fill="#3d696d"/><rect x="45" y="39" width="53" height="78" fill="#d3a05a"/><circle cx="184" cy="73" r="39" fill="#a95546"/><path d="M24 136H256" stroke="#38494a" stroke-width="8"/>',
  '<rect x="8" y="8" width="264" height="144" fill="#40303e"/><path d="M20 15H260V37H20Z" fill="#b18d62"/><path d="M24 37H91L76 118 25 145ZM256 37H189L204 118 255 145Z" fill="#963c43"/><rect x="88" y="47" width="104" height="78" fill="#69544b"/><path d="M110 61L167 119H113L171 61Z" fill="#c9a271" opacity=".7"/><path d="M77 127H203V145H77Z" fill="#bda47a"/>',
