@@ -88,8 +88,8 @@ try{
  const before=await stored();assert(before.endingDone&&before.typewriterCollected);
  await resume();assert.equal((await state()).scene,'exterior');assert.match((await state()).fragments,/6 \/ 6/);
  if(settings.hasTouch){assert(await page.locator('.touch button').first().isVisible(),'Touch controls missing');await page.locator('.touch [data-move="up"]').tap();}
- await reload();await click('.title-extras .title-extra:nth-child(3)');await page.locator('#devOptions').waitFor();await page.locator('#devOptions button').filter({hasText:'Naturaleza'}).click();await use('Samuel');await useType('map');await click('.piece[data-id="sierra"]');await click('.target[data-id="sierra"]');
- assert.deepEqual(await stored(),before,'Developer mode modified save');
+ await reload();const beforeDev=await stored();await click('.title-extras .title-extra:nth-child(3)');await page.locator('#devOptions').waitFor();await page.locator('#devOptions button').filter({hasText:'Naturaleza'}).click();await use('Samuel');await useType('map');await click('.piece[data-id="sierra"]');await click('.target[data-id="sierra"]');
+ assert.deepEqual(await stored(),beforeDev,'Developer mode modified save');
  assert.deepEqual(errors,[],'Uncaught JS errors');assert.deepEqual(requests,[],'Asset failures');
  console.log('PASS complete regression: '+profile);
 }catch(e){await page.screenshot({path:'beta-'+profile+'-failure.png',fullPage:true}).catch(()=>{});console.error({profile,errors,requests});throw e;}
