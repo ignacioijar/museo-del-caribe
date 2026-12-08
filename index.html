@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Museo del Caribe — La memoria que se apagó</title><link rel="stylesheet" href="src/style.css"><link rel="icon" type="image/svg+xml" href="assets/brand/simbolo-museo.svg"></head><body><main id="game"><canvas id="world" width="640" height="360" aria-label="Museo isométrico explorable"></canvas><div id="hud"><div class="top"><div class="panel"><div class="eyebrow">Museo del Caribe · 2026</div><div class="brand" id="roomTitle">Vestíbulo</div><div class="muted" id="progress">Fragmentos 0 / 6</div></div><div class="panel" id="objective"><b>OBJETIVO ACTUAL</b><br><span id="goal">Habla con Katia.</span></div></div><div class="bottom"><div><div class="panel controls"><kbd>W A S D</kbd> / flechas · mover<br><kbd>E</kbd> interactuar · <kbd>F</kbd> linterna<br>Clic en el suelo para caminar</div><div class="touch"><span></span><button data-move="up">↑</button><span></span><button data-move="left">←</button><button data-move="down">↓</button><button data-move="right">→</button></div></div><button id="action">E · Interactuar</button><div class="tools"><button id="flash">F · Luz</button><button id="archive">I · Archivo</button><button id="case">Tab · Expediente</button><button id="pause">☰</button></div></div></div><div id="toast" class="toast"></div><div id="dialog" class="panel dialog" hidden><canvas class="portrait" id="portrait" width="48" height="48"></canvas><div><h3 id="speaker"></h3><p id="speech"></p><div id="choices"></div><button id="next" class="primary">Continuar ›</button></div></div><div class="overlay" id="overlay"><section class="modal" id="modal"></section></div><div class="intro" id="intro"><div class="intro-content"><div class="eyebrow">Barranquilla · Una aventura de memoria</div><h1>Museo<br>del Caribe</h1><h2>La memoria que se apagó</h2><p>Seis años después del cierre, un investigador vuelve al museo. Entre objetos olvidados y recuerdos, comienza la búsqueda de lo que la ciudad perdió.</p><button id="start" class="primary">▶ Comenzar investigación</button><small>PROTOTIPO 0.7.3 · TRES SALAS JUGABLES</small></div></div></main>
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Museo del Caribe — La memoria que se apagó</title><link rel="stylesheet" href="src/style.css"><link rel="icon" type="image/svg+xml" href="assets/brand/simbolo-museo.svg"></head><body><main id="game"><canvas id="world" width="640" height="360" aria-label="Museo isométrico explorable"></canvas><div id="hud"><div class="top"><div class="panel"><div class="eyebrow">Museo del Caribe · 2026</div><div class="brand" id="roomTitle">Vestíbulo</div><div class="muted" id="progress">Fragmentos 0 / 6</div></div><div class="panel" id="objective"><b>OBJETIVO ACTUAL</b><br><span id="goal">Habla con Katia.</span></div></div><div class="bottom"><div><div class="panel controls"><kbd>W A S D</kbd> / flechas · mover<br><kbd>E</kbd> interactuar · <kbd>F</kbd> linterna<br>Clic en el suelo para caminar</div><div class="touch"><span></span><button data-move="up">↑</button><span></span><button data-move="left">←</button><button data-move="down">↓</button><button data-move="right">→</button></div></div><button id="action">E · Interactuar</button><div class="tools"><button id="flash">F · Luz</button><button id="archive">I · Archivo</button><button id="case">Tab · Expediente</button><button id="pause">☰</button></div></div></div><div id="toast" class="toast"></div><div id="dialog" class="panel dialog" hidden><canvas class="portrait" id="portrait" width="48" height="48"></canvas><div><h3 id="speaker"></h3><p id="speech"></p><div id="choices"></div><button id="next" class="primary">Continuar ›</button></div></div><div class="overlay" id="overlay"><section class="modal" id="modal"></section></div><div class="intro" id="intro"><div class="intro-content"><div class="eyebrow">Barranquilla · Una aventura de memoria</div><h1>Museo<br>del Caribe</h1><h2>La memoria que se apagó</h2><p>Seis años después del cierre, un investigador vuelve al museo. Entre objetos olvidados y recuerdos, comienza la búsqueda de lo que la ciudad perdió.</p><button id="start" class="primary">▶ Comenzar investigación</button><small>PROTOTIPO 0.9 RC · CINCO SALAS JUGABLES</small></div></div></main>
 <script src="src/game.js"></script><script src="assets/sprites/concept-pixels.js?v=042"></script><script src="src/visual-packs.js?v=042"></script><script>
 
 /* v0.5 — Acto I, save slots and camera. Extension of the stable 0.4.2 engine. */
@@ -6,6 +6,7 @@
 'use strict';
 const original={draw,goal,updateHUD,interact,changeScene,blocked,pointer,pause,advance};
 const SAVE='museo.story.v1', CAM='museo.camera.v1';
+let actionTalk=false,actionRestored=false,actionDebriefed=false,keyCollected=false,expressionTalk=false,cablesFixed=false,rhythmFixed=false,expressionDebriefed=false,drumCollected=false,logMatches={},cableMatches={},chapterMemoryStart=0;
 let wordTalk=false,wordRestored=false,wordDebriefed=false,tapeCollected=false,wordOrder=[2,0,3,1],wordErrors=0,wordMemoryStart=0;
 let peopleTalk=false,peopleRestored=false,maskCollected=false,peopleOrder=[],peopleErrors=0,peopleMemorySeen=false;
 let testing=false,entered=false,saveTime=0,saveHash='',zoom=1,follow=true,actual=1,tx=0,ty=0;
@@ -14,16 +15,18 @@ function cameraPreference(){try{localStorage.setItem(CAM,JSON.stringify({zoom,fo
 function readSave(){
  try{
   const s=JSON.parse(localStorage.getItem(SAVE)||'null');
-  if(!s||s.version!==1||!['exterior','lobby','nature','gente','palabra'].includes(s.scene)||!s.player||!Number.isInteger(s.player.x)||!Number.isInteger(s.player.y)||s.player.x<0||s.player.x>=N||s.player.y<0||s.player.y>=N||!Array.isArray(s.solved))return null;
+  if(!s||s.version!==1||!['exterior','lobby','nature','gente','palabra','accion','expresion'].includes(s.scene)||!s.player||!Number.isInteger(s.player.x)||!Number.isInteger(s.player.y)||s.player.x<0||s.player.x>=N||s.player.y<0||s.player.y>=N||!Array.isArray(s.solved))return null;
   if(s.scene!=='exterior'&&(!s.entered||!s.katia||!s.ramon))return null;
-  if(['nature','gente','palabra'].includes(s.scene)&&!s.samuel)return null;
-  if(['gente','palabra'].includes(s.scene)&&!s.collected)return null;
-  if(s.scene==='palabra'&&!s.maskCollected)return null;
+  if(['nature','gente','palabra','accion','expresion'].includes(s.scene)&&!s.samuel)return null;
+  if(['gente','palabra','accion','expresion'].includes(s.scene)&&!s.collected)return null;
+  if(['palabra','accion','expresion'].includes(s.scene)&&!s.maskCollected)return null;
+  if(['accion','expresion'].includes(s.scene)&&!s.tapeCollected)return null;
+  if(s.scene==='expresion'&&!s.keyCollected)return null;
   return s;
  }catch(e){return null;}
 }
 function snapshot(){
- return {version:1,scene,player:{x:Math.round(p.x),y:Math.round(p.y),dir:p.dir||0},flash,katia,samuel,ramon,entered,natureTalk,completed,collected,solved:[...solved],peopleTalk,peopleRestored,maskCollected,peopleOrder,peopleMemorySeen,wordTalk,wordRestored,wordDebriefed,tapeCollected,wordOrder,time:Date.now()};
+ return {version:1,scene,player:{x:Math.round(p.x),y:Math.round(p.y),dir:p.dir||0},flash,katia,samuel,ramon,entered,natureTalk,completed,collected,solved:[...solved],peopleTalk,peopleRestored,maskCollected,peopleOrder,peopleMemorySeen,wordTalk,wordRestored,wordDebriefed,tapeCollected,wordOrder,actionTalk,actionRestored,actionDebriefed,keyCollected,expressionTalk,cablesFixed,rhythmFixed,expressionDebriefed,drumCollected,logMatches,cableMatches,time:Date.now()};
 }
 function save(force=false){
  if(!started||testing||dlg||remember||(!force&&(modalType||path.length)))return false;
@@ -37,12 +40,18 @@ function restore(s){
  completed=!!s.completed&&solved.size===6;collected=!!s.collected&&completed;
  peopleTalk=!!s.peopleTalk&&collected;peopleRestored=!!s.peopleRestored&&peopleTalk;maskCollected=!!s.maskCollected&&peopleRestored;peopleMemorySeen=!!s.peopleMemorySeen&&peopleRestored;peopleOrder=Array.isArray(s.peopleOrder)&&s.peopleOrder.length===5&&new Set(s.peopleOrder).size===5&&s.peopleOrder.every(n=>Number.isInteger(n)&&n>=0&&n<5)?s.peopleOrder.slice():[3,0,4,1,2];if(peopleRestored)peopleOrder=[0,1,2,3,4];peopleErrors=0;
  wordTalk=!!s.wordTalk&&maskCollected;wordRestored=!!s.wordRestored&&wordTalk;wordDebriefed=!!s.wordDebriefed&&wordRestored;tapeCollected=!!s.tapeCollected&&wordDebriefed;wordOrder=Array.isArray(s.wordOrder)&&s.wordOrder.length===4&&new Set(s.wordOrder).size===4&&s.wordOrder.every(n=>Number.isInteger(n)&&n>=0&&n<4)?s.wordOrder.slice():[2,0,3,1];if(wordRestored)wordOrder=[0,1,2,3];wordErrors=0;wordMemoryStart=0;
+ actionTalk=!!s.actionTalk&&tapeCollected;actionRestored=!!s.actionRestored&&actionTalk;actionDebriefed=!!s.actionDebriefed&&actionRestored;keyCollected=!!s.keyCollected&&actionDebriefed;
+ expressionTalk=!!s.expressionTalk&&keyCollected;cablesFixed=!!s.cablesFixed&&expressionTalk;rhythmFixed=!!s.rhythmFixed&&cablesFixed;expressionDebriefed=!!s.expressionDebriefed&&rhythmFixed;drumCollected=!!s.drumCollected&&expressionDebriefed;
+ logMatches=cleanMatches(s.logMatches,4);cableMatches=cleanMatches(s.cableMatches,4);if(actionRestored)logMatches={0:0,1:1,2:2,3:3};if(cablesFixed)cableMatches={0:0,1:1,2:2,3:3};chapterMemoryStart=0;
+ if(s.scene==='expresion'&&!keyCollected)s={...s,scene:'accion',player:{x:7,y:10}};
+ if(s.scene==='accion'&&!tapeCollected)s={...s,scene:'palabra',player:{x:7,y:10}};
  if(s.scene==='palabra'&&!maskCollected)s={...s,scene:collected?'gente':'nature',player:{x:7,y:10}};
  if(s.scene==='gente'&&!collected)s={...s,scene:'nature',player:{x:8,y:10}};
  scene=s.scene;p={...s.player};if(!walkable(p.x,p.y))p=scene==='exterior'?{x:9,y:9,dir:0}:scene==='lobby'?{x:5,y:8,dir:0}:{x:8,y:10,dir:0};
  path=[];autoAction=null;hover=null;near=null;selected=null;errors=0;remember=false;recEnd=0;dlg=null;keys.clear();$('dialog').hidden=true;closeModal();snapCamera();
 }
 function clearState(){
+ actionTalk=actionRestored=actionDebriefed=keyCollected=expressionTalk=cablesFixed=rhythmFixed=expressionDebriefed=drumCollected=false;logMatches={};cableMatches={};chapterMemoryStart=0;
  wordTalk=wordRestored=wordDebriefed=tapeCollected=false;wordOrder=[2,0,3,1];wordErrors=0;wordMemoryStart=0;
  peopleTalk=peopleRestored=maskCollected=peopleMemorySeen=false;peopleOrder=[3,0,4,1,2];peopleErrors=0;
  entered=false;katia=false;samuel=false;ramon=false;natureTalk=false;completed=false;collected=false;flash=true;remember=false;recEnd=0;solved=new Set();selected=null;errors=0;dlg=null;keys.clear();path=[];autoAction=null;hover=null;near=null;scene='exterior';p={x:9,y:9,dir:0};$('dialog').hidden=true;closeModal();snapCamera();
@@ -287,7 +296,7 @@ draw=function(){
  const targetY=clamp(H/2-(follow?py:H/2)*actual,H-H*actual,0);
  tx+=(targetX-tx)*.12;ty+=(targetY-ty)*.12;
  g.save();g.setTransform(1,0,0,1,0,0);rect(0,0,W,H,'#171c2b');g.setTransform(actual,0,0,actual,tx,ty);g.imageSmoothingEnabled=false;
- if(scene==='exterior')exterior();else if(scene==='gente')drawPeople();else if(scene==='palabra')drawWord();else original.draw();
+ if(scene==='exterior')exterior();else if(scene==='gente')drawPeople();else if(scene==='palabra')drawWord();else if(scene==='accion'||scene==='expresion')drawChapter09();else original.draw();
  g.restore();
 };
 pointer=function(e){
@@ -304,6 +313,7 @@ c.onpointerdown=e=>{
  }
  if(scene==='gente'&&started&&!dlg&&!modalType&&!remember){const q=pointer(e),o=peopleLayout.filter(o=>o.name).sort((a,b)=>b.x+b.y-a.x-a.y).find(o=>{const [x,y]=iso(o.x+.5,o.y+.5);return Math.abs(q.x-x)<17&&q.y>=y- (['testimony','mirror','door'].includes(o.type)?52:o.type==='npc'?45:o.type==='mask'?42:23)&&q.y<=y+7;});if(o){approach(o);return;}}
  if(scene==='palabra'&&started&&!dlg&&!modalType&&!remember){const q=pointer(e),o=wordLayout.filter(o=>o.name).sort((a,b)=>b.x+b.y-a.x-a.y).find(o=>{const [x,y]=iso(o.x+.5,o.y+.5);return Math.abs(q.x-x)<19&&q.y>=y-(['weave','door','npc'].includes(o.type)?55:35)&&q.y<=y+8;});if(o){approach(o);return;}}
+ if(['accion','expresion'].includes(scene)&&started&&!dlg&&!modalType&&!remember){const q=pointer(e),o=layouts[scene].filter(o=>o.name).sort((a,b)=>b.x+b.y-a.x-a.y).find(o=>{const [x,y]=iso(o.x+.5,o.y+.5);return Math.abs(q.x-x)<20&&q.y>=y-(['door','npc','wallcase','speaker','projection'].includes(o.type)?57:33)&&q.y<=y+8;});if(o){approach(o);return;}}
  oldClick(e);
 };
 function addButton(parent,label,fn,primary=false){
@@ -322,7 +332,7 @@ function startGame(mode,s){
  testing=mode==='test';
  if(s)restore(s);else clearState();
  if(testing){
-  katia=ramon=entered=true;samuel=mode==='test'&&['nature','gente','palabra'].includes(scene);
+  katia=ramon=entered=true;samuel=mode==='test'&&['nature','gente','palabra','accion','expresion'].includes(scene);
  }
  started=true;$('intro').hidden=true;sound(260,.2);updateHUD();
  if(mode==='new'){
@@ -338,9 +348,9 @@ const menu=document.createElement('div');menu.className='new-menu';
 const resume=addButton(menu,'Continuar partida',()=>{const s=readSave();if(s)startGame('continue',s);else toast('No hay una partida guardada.');},true);resume.disabled=!readSave();
 const setting=addButton(menu,'Configuración gráfica',()=>{const picker=intro.querySelector('.visual-picker');picker.hidden=!picker.hidden;setting.setAttribute('aria-expanded',String(!picker.hidden));});setting.setAttribute('aria-expanded','true');
 addButton(menu,'Controles',()=>{openModal('controls','<h2>Controles</h2><p>WASD / flechas: caminar. Clic: ir a un punto o hablar. E: interactuar. F: luz. I: Archivo. Tab: Expediente. Esc: pausa. Usa + y − para el zoom.</p><button class="primary" id="close">Cerrar</button>');$('close').onclick=closeModal;});
-addButton(menu,'Modo desarrollador',()=>{openModal('dev','<h2>Prueba de escenas</h2><p>Esta sesión no modifica tu partida guardada.</p><div id="devOptions"></div><button class="secondary" id="close">Volver</button>');const dest=$('devOptions');for(const [name,room] of [['Exterior','exterior'],['Vestíbulo','lobby'],['Naturaleza','nature'],['Gente','gente'],['Palabra','palabra']])addButton(dest,name,()=>{const s={version:1,scene:room,player:room==='exterior'?{x:9,y:9}:room==='lobby'?{x:8,y:8}:{x:8,y:10},katia:room!=='exterior',ramon:room!=='exterior',entered:room!=='exterior',samuel:['nature','gente','palabra'].includes(room),flash:true,solved:['gente','palabra'].includes(room)?pieces.map(q=>q.id):[],natureTalk:['gente','palabra'].includes(room),completed:['gente','palabra'].includes(room),collected:['gente','palabra'].includes(room),peopleTalk:room==='palabra',peopleRestored:room==='palabra',peopleMemorySeen:room==='palabra',maskCollected:room==='palabra',peopleOrder:[0,1,2,3,4]};startGame('test',s);});$('close').onclick=closeModal;});
+addButton(menu,'Modo desarrollador',()=>{openModal('dev','<h2>Prueba de escenas</h2><p>Esta sesión no modifica tu partida guardada.</p><div id="devOptions"></div><button class="secondary" id="close">Volver</button>');const dest=$('devOptions');for(const [name,room] of [['Exterior','exterior'],['Vestíbulo','lobby'],['Naturaleza','nature'],['Gente','gente'],['Palabra','palabra'],['Acción','accion'],['Expresión','expresion']])addButton(dest,name,()=>{const s=chapterDevSave(room);startGame('test',s);});$('close').onclick=closeModal;});
 addButton(menu,'Créditos',()=>{openModal('credits','<h2>Créditos</h2><p>Museo del Caribe: la memoria que se apagó.</p><p>Prototipo narrativo independiente. Escenarios y personajes recreados para la ficción. Datos históricos y financieros pendientes de verificación.</p><button class="primary" id="close">Volver</button>');$('close').onclick=closeModal;});
-intro.insertBefore(menu,small);cameraControls(intro);small.textContent='VERSIÓN 0.7.3 · TRES SALAS JUGABLES';
+intro.insertBefore(menu,small);cameraControls(intro);small.textContent='VERSIÓN 0.9 RC · CINCO SALAS JUGABLES';
 const tools=document.querySelector('.tools'), saveLabel=document.createElement('span');saveLabel.id='saveState';saveLabel.className='muted';tools.append(saveLabel);
 pause=function(){
  original.pause();
@@ -362,7 +372,7 @@ window.addEventListener('pagehide',()=>save());
 setInterval(()=>{if(Date.now()-saveTime>1800){saveTime=Date.now();save();}},900);
 const css=document.createElement('style');css.textContent='.new-menu{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.new-menu .primary,.new-menu .secondary{margin:0;padding:8px 12px}.new-menu button:disabled{opacity:.42;cursor:default}.camera-options{display:flex;flex-wrap:wrap;gap:12px;color:#d7c7b4;font-size:12px;margin:9px 0}.camera-options label{display:flex;align-items:center;gap:4px}.camera-options select{background:#272b40;color:#f5e6ce;border:1px solid #9e8b70;padding:3px}#saveState{align-self:center}.intro:has(~.overlay.on){pointer-events:none}.overlay.on{z-index:30}.intro-content{padding-bottom:12px}.visual-picker[hidden]{display:none}.intro{align-items:safe center}.intro .primary{margin-top:7px}#devOptions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}@media(max-height:720px){.intro{align-items:flex-start}.intro h1{font-size:clamp(28px,5vw,48px)}.intro small{margin-top:8px}}';
 document.head.append(css);
-window.MuseoRelease={version:'0.7.3',saveStatus:()=>({testing,hasSave:!!readSave()}),camera:()=>({zoom,follow})};
+window.MuseoRelease={version:'0.9-rc',saveStatus:()=>({testing,hasSave:!!readSave()}),camera:()=>({zoom,follow})};
 
 // v0.6 — Sala de la Gente. Original illustration cards and scene-specific exhibits.
 const peopleLayout=[
@@ -669,8 +679,8 @@ function titleScreen(){
   b.classList.add('title-action',kind);b.type='button';
   b.innerHTML='<span class="title-action-icon" aria-hidden="true">'+icon+'</span><span class="title-action-copy"><strong>'+text+'</strong><span>'+hint+'</span></span><span class="title-chevron" aria-hidden="true">›</span>';return b;
  }
- const saved=readSave(),rooms={exterior:'Parque Cultural del Caribe',lobby:'Vestíbulo',nature:'Sala de la Naturaleza',gente:'Sala de la Gente',palabra:'Sala de la Palabra'};
- const fragments=saved?Number(!!saved.collected)+Number(!!saved.maskCollected)+Number(!!saved.tapeCollected):0;
+ const saved=readSave(),rooms={exterior:'Parque Cultural del Caribe',lobby:'Vestíbulo',nature:'Sala de la Naturaleza',gente:'Sala de la Gente',palabra:'Sala de la Palabra',accion:'Sala de la Acción',expresion:'Sala de la Expresión'};
+ const fragments=saved?Number(!!saved.collected)+Number(!!saved.maskCollected)+Number(!!saved.tapeCollected)+Number(!!saved.keyCollected)+Number(!!saved.drumCollected):0;
  action(start,'▶','Nueva partida','Comenzar la investigación','title-new');
  action(resume,'↪','Continuar partida',saved?rooms[saved.scene]+' · '+fragments+'/6 fragmentos':'Sin una partida guardada','title-resume');
  if(saved){actions.append(resume,start);}else actions.append(start,resume);
@@ -687,9 +697,9 @@ function titleScreen(){
  settings.onclick=()=>toggleSettings(panel.hidden);settings.setAttribute('aria-expanded','false');settings.setAttribute('aria-controls','titleSettings');closeSettings.onclick=()=>toggleSettings(false);
  panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();toggleSettings(false);}});
  main.append(panel);
- const version=document.createElement('footer');version.className='title-footer';foot.textContent='V0.7.3 · PROTOTIPO';const availability=document.createElement('span');availability.textContent='3 CAPÍTULOS DISPONIBLES';version.append(foot,availability);main.append(version);
+ const version=document.createElement('footer');version.className='title-footer';foot.textContent='V0.9 RC · CANDIDATA';const availability=document.createElement('span');availability.textContent='5 CAPÍTULOS DISPONIBLES';version.append(foot,availability);main.append(version);
  const hero=document.createElement('aside');hero.className='title-hero';hero.setAttribute('aria-label','Vista del exterior del museo en el juego');
- hero.innerHTML='<div class="hero-bottom"><div><span class="eyebrow">BARRANQUILLA, 2026 · CAPÍTULO I</span><h3>El regreso</h3><p>La memoria aún espera detrás de esas puertas.</p></div><div class="hero-collection" aria-label="Tres de seis salas disponibles"><span>ARCHIVO DE MEMORIA</span><div class="hero-fragments" aria-hidden="true"><i class="available">♣</i><i class="available">◈</i><i class="available">▣</i><i>◇</i><i>◇</i><i>◇</i></div><small>3 / 6 SALAS JUGABLES</small></div></div>';
+ hero.innerHTML='<div class="hero-bottom"><div><span class="eyebrow">BARRANQUILLA, 2026 · CAPÍTULO I</span><h3>El regreso</h3><p>La memoria aún espera detrás de esas puertas.</p></div><div class="hero-collection" aria-label="Cinco de seis salas disponibles"><span>ARCHIVO DE MEMORIA</span><div class="hero-fragments" aria-hidden="true"><i class="available">♣</i><i class="available">◈</i><i class="available">▣</i><i class="available">⚿</i><i class="available">♪</i><i>◇</i></div><small>5 / 6 SALAS JUGABLES</small></div></div>';
  const layout=document.createElement('div');layout.className='title-layout';layout.append(main,hero);content.replaceChildren(layout);
  // Arrow navigation in the main menu; native buttons remain usable by Tab/Enter.
  actions.addEventListener('keydown',e=>{if(!['ArrowDown','ArrowUp'].includes(e.key))return;const items=[...actions.querySelectorAll('button:not(:disabled)')],i=items.indexOf(document.activeElement);if(i<0)return;e.preventDefault();items[(i+(e.key==='ArrowDown'?1:-1)+items.length)%items.length].focus();});
@@ -804,6 +814,192 @@ const brandStyle=document.createElement('style');brandStyle.textContent=String.r
 @media(max-width:940px){.hero-bottom{flex-direction:column;align-items:flex-start;max-width:320px}.title-layout{grid-template-columns:minmax(260px,360px) minmax(0,1fr)}}
 @media(max-width:700px){#intro.title-screen{background-position:62% center;background-image:linear-gradient(0deg,#0c1625f4 0%,#0c1625e8 55%,#0c16256c 100%),url('assets/concept/menu-atardecer-v072.webp')}.title-layout{min-height:auto;grid-template-columns:1fr;gap:20px}.title-hero{min-height:185px;background:url('assets/concept/menu-atardecer-v072.webp') center/cover;border:1px solid #bca16f77}.hero-bottom{max-width:100%;flex-direction:row;align-items:flex-end;padding:12px}.hero-bottom h3{font-size:20px}.hero-bottom p{display:none}.team-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.team-card h3{min-height:44px;font-size:16px}.team-footer{align-items:flex-start;flex-direction:column}.team-heading p{letter-spacing:.03em!important}}
 @media(max-width:380px){.hero-bottom{flex-direction:column;align-items:flex-start}}
-`;clearState();updateHUD();titleScreen();document.head.append(brandStyle);
+`;
+// v0.9 RC — chapters 4 and 5, isolated development candidate.
+const chapterBase={goal,updateHUD,blocked,interact,changeScene,archive,expediente,afterMemory,closeModal,sprite};
+const chapterLayouts={
+ accion:[{x:2,y:1,type:'wallcase',name:'Trabajo y oficios',kind:0},{x:5,y:1,type:'wallcase',name:'Comercio y transporte',kind:1},{x:8,y:1,type:'wallcase',name:'Historia social',kind:2},{x:1,y:5,type:'case',name:'Objetos de la región'},{x:4,y:4,type:'logbook',name:'Bitácora de vigilancia'},{x:6,y:3,type:'npc',name:'Ramón',style:'ramon'},{x:8,y:6,type:'desk',name:'Escritorio de mantenimiento'},{x:9,y:8,type:'key',name:'Llavero de vigilancia'},{x:1,y:10,type:'door',name:'Sala de la Palabra'},{x:10,y:2,type:'door',name:'Sala de la Expresión'},{x:10,y:10,type:'plant'}],
+ expresion:[{x:2,y:1,type:'projection',name:'Cumbia',kind:0},{x:5,y:1,type:'projection',name:'Porro',kind:1},{x:8,y:1,type:'projection',name:'Tambora',kind:2},{x:1,y:4,type:'speaker'},{x:10,y:5,type:'speaker'},{x:4,y:4,type:'cablepanel',name:'Tablero de cables'},{x:6,y:3,type:'npc',name:'Fabio',style:'fabio'},{x:7,y:6,type:'mix',name:'Consola de sonido'},{x:2,y:7,type:'instrument',name:'Instrumentos del Caribe'},{x:9,y:8,type:'drum',name:'Tambor pequeño'},{x:1,y:10,type:'door',name:'Sala de la Acción'},{x:10,y:2,type:'door',name:'Sala García Márquez'}]
+};
+Object.assign(layouts,chapterLayouts);
+const chapterNames={accion:'Piso 2 · Sala de la Acción',expresion:'Piso 2 · Sala de la Expresión'};
+function cleanMatches(obj,n){const out={},used=new Set();for(let i=0;i<n;i++){const v=obj?.[i];if(Number.isInteger(v)&&v>=0&&v<n&&!used.has(v)){out[i]=v;used.add(v);}}return out;}
+function chapterDevSave(room){
+ const order=['exterior','lobby','nature','gente','palabra','accion','expresion'],i=order.indexOf(room);
+ return {version:1,scene:room,player:room==='exterior'?{x:9,y:9,dir:0}:room==='lobby'?{x:8,y:8,dir:0}:{x:7,y:10,dir:0},katia:i>0,ramon:i>0,entered:i>0,samuel:i>=2,flash:true,solved:i>=3?pieces.map(q=>q.id):[],natureTalk:i>=3,completed:i>=3,collected:i>=3,peopleTalk:i>=4,peopleRestored:i>=4,peopleMemorySeen:i>=4,maskCollected:i>=4,peopleOrder:i>=4?[0,1,2,3,4]:[3,0,4,1,2],wordTalk:i>=5,wordRestored:i>=5,wordDebriefed:i>=5,tapeCollected:i>=5,wordOrder:i>=5?[0,1,2,3]:[2,0,3,1],actionTalk:i>=6,actionRestored:i>=6,actionDebriefed:i>=6,keyCollected:i>=6};
+}
+function fragmentFlags(){return [collected,maskCollected,tapeCollected,keyCollected,drumCollected,false];}
+function clueFlags(){return [completed,peopleMemorySeen,wordDebriefed,actionDebriefed,expressionDebriefed,false];}
+blocked=function(x,y){if(chapterLayouts[scene]?.some(o=>['wallcase','projection','logbook','cablepanel','mix','instrument'].includes(o.type)&&o.x+1===x&&o.y===y))return true;return chapterBase.blocked(x,y);};
+goal=function(){
+ if(scene==='accion')return !actionTalk?'Habla con Ramón.':!actionRestored?'Reconstruye los registros de la bitácora.':!actionDebriefed?'Escucha a Ramón sobre el cierre.':!keyCollected?'Recoge el llavero de vigilancia.':'Ve a la Sala de la Expresión.';
+ if(scene==='expresion')return !expressionTalk?'Habla con Fabio.':!cablesFixed?'Reconecta los cables del tablero.':!rhythmFixed?'Restaura el ritmo en la consola.':!expressionDebriefed?'Habla con Fabio sobre el deterioro.':!drumCollected?'Recoge el tambor pequeño.':'Ve hacia la Sala García Márquez.';
+ return chapterBase.goal();
+};
+updateHUD=function(){chapterBase.updateHUD();if(chapterNames[scene])$('roomTitle').textContent=chapterNames[scene];$('progress').textContent='Fragmentos '+fragmentFlags().filter(Boolean).length+' / 6';};
+changeScene=function(s){stopRhythm();if(!chapterLayouts[s]){chapterBase.changeScene(s);return;}if(s==='accion'&&!tapeCollected||s==='expresion'&&!keyCollected){toast('Todavía no, termine aquí primero.');return;}stopVoices();scene=s;p={x:7,y:10,dir:0};path=[];autoAction=null;near=null;hover=null;selected=null;keys.clear();snapCamera();updateHUD();sound(220,.2);toast(chapterNames[s]);save(true);};
+const logYears=[2016,2017,2018,2019];
+// Entire dataset is fictional, expressed as index points relative to 2016.
+const logRecords=[{v:[100,100,100],clue:'Primera página: las tres categorías están completas.'},{v:[84,72,80],clue:'Página siguiente: comienzan los recortes de personal.'},{v:[65,51,48],clue:'Tercera página: se reducen las rondas y las visitas.'},{v:[39,24,18],clue:'Última página antes del cierre: menos recursos en todas las categorías.'}];
+const logShuffle=[2,0,3,1];
+function setMatch(matches,k,v){if(v===null){delete matches[k];return;}for(const j of Object.keys(matches))if(matches[j]===v)delete matches[j];matches[k]=v;}
+function matchesCorrect(m,n){return Array.from({length:n},(_,i)=>m[i]===i).every(Boolean);}
+function logPuzzle(){
+ openModal('actionLog','<div class="eyebrow">Restauración 04 · Sala de la Acción</div><h2>La bitácora de Ramón</h2><p>Relaciona cada página con su año. Lee las pistas y observa cómo disminuyen los tres indicadores.</p><div class="sim-notice">SIMULACIÓN NARRATIVA · Índices ficticios (2016 = 100). No son estadísticas reales del museo.</div><div class="log-puzzle"><section><h3>Páginas de la bitácora</h3><div id="logRecords"></div></section><section><h3>Reconstrucción de años</h3><div id="logYears"></div></section></div><p id="logFeedback" class="feedback" aria-live="polite"></p><button class="primary" id="logCheck">Reconstruir registros</button> <button class="secondary" id="logClose">Volver a la sala</button>');
+ let chosen=null,attempts=0;
+ function render(){
+  $('logRecords').innerHTML=logShuffle.map((id,i)=>'<button class="record-card '+(chosen===id?'chosen':'')+'" data-record="'+id+'" aria-pressed="'+(chosen===id)+'"><strong>Página '+String.fromCharCode(65+i)+'</strong><span>'+logRecords[id].clue+'</span><b>Visitas '+logRecords[id].v[0]+' · Personal '+logRecords[id].v[1]+' · Mantenimiento '+logRecords[id].v[2]+'</b><small>'+ (Object.values(logMatches).includes(id)?'Asignada':'Seleccionar página')+'</small></button>').join('');
+  $('logYears').innerHTML=logYears.map((y,i)=>'<button class="record-card year-card" data-year="'+i+'"><strong>'+y+'</strong><span>'+ (logMatches[i]===undefined?'Asignar página': 'Página '+String.fromCharCode(65+logShuffle.indexOf(logMatches[i])))+'</span></button>').join('');
+  $('logRecords').querySelectorAll('button').forEach(b=>b.onclick=()=>{chosen=+b.dataset.record;render();});
+  $('logYears').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(chosen===null){$('logFeedback').textContent='Selecciona una página primero.';return;}setMatch(logMatches,+b.dataset.year,chosen);chosen=null;render();save(true);});
+ }
+ render();$('logClose').onclick=()=>{closeModal();save(true);};
+ $('logCheck').onclick=()=>{if(!matchesCorrect(logMatches,4)){attempts++;$('logFeedback').textContent=attempts>1?'Ordena del índice más alto al más bajo. La primera página es de 2016.':'Aún faltan páginas por ubicar o corregir.';sound(180,.1);return;}actionRestored=true;save(true);logResults();};
+}
+function logResults(){
+ const colors=['#e0bb77','#91bfca','#d48c7c'],names=['Visitantes','Personal','Mantenimiento'];
+ const chart='<svg class="decline-chart" viewBox="0 0 420 230" role="img" aria-label="Gráfica simulada de descenso de los tres indicadores">'+[0,25,50,75,100].map(n=>'<path d="M42 '+(185-n*1.55)+'H400" stroke="#ffffff26" stroke-dasharray="3 4"/><text x="32" y="'+(189-n*1.55)+'" text-anchor="end" fill="#ded1b8" font-size="10">'+n+'</text>').join('')+names.map((n,k)=>'<polyline points="'+logRecords.map((r,i)=>(55+i*108)+','+(185-r.v[k]*1.55)).join(' ')+'" fill="none" stroke="'+colors[k]+'" stroke-width="3"/>'+logRecords.map((r,i)=>'<circle cx="'+(55+i*108)+'" cy="'+(185-r.v[k]*1.55)+'" r="4" fill="'+colors[k]+'"/>').join('')).join('')+logYears.map((n,i)=>'<text x="'+(55+i*108)+'" y="207" text-anchor="middle" fill="#ded1b8" font-size="12">'+n+'</text>').join('')+'</svg>';
+ openModal('actionResult','<div class="eyebrow">Registros reconstruidos</div><h2>El declive</h2><div class="sim-notice">Ejercicio ficticio: índices normalizados, no datos históricos.</div>'+chart+'<div class="chart-legend">'+names.map((n,i)=>'<span style="color:'+colors[i]+'">● '+n+'</span>').join('')+'</div><p>Ramón: primero recortaron el personal. Después, las rondas de mantenimiento.</p><button id="logMemory" class="primary">Ver recuerdo · 2020</button> <button id="logBack" class="secondary">Volver a la sala</button>');
+ $('logMemory').onclick=()=>beginChapterMemory();$('logBack').onclick=()=>{closeModal();save(true);};
+}
+const cableColors=['#dc7d71','#6da6d3','#e3bc62','#81b889'],cableNames=['Rojo · alimentación','Azul · señal','Amarillo · control','Verde · retorno'],cableSymbols=['●','■','▲','◆'],cableOrder=[2,0,3,1];
+function cablePuzzle(){
+ openModal('expressionCables','<div class="eyebrow">Restauración 05 · Parte 1</div><h2>Reconecta el sistema</h2><p>Selecciona un cable y su terminal del mismo color y símbolo. Es un tablero simulado, no un esquema eléctrico real.</p><div class="cable-panel"><div id="cableLeft"></div><svg id="cableLines" viewBox="0 0 160 220" preserveAspectRatio="none" aria-hidden="true"></svg><div id="cableRight"></div></div><p class="feedback" id="cableFeedback" aria-live="polite"></p><button id="cableCheck" class="primary">Activar sistema</button> <button id="cableClose" class="secondary">Volver</button>');
+ let pick=null;
+ function render(){
+  $('cableLeft').innerHTML=cableNames.map((n,i)=>'<button class="cable-port '+(pick===i?'chosen':'')+'" style="--wire:'+cableColors[i]+'" data-wire="'+i+'" aria-pressed="'+(pick===i)+'"><b>'+cableSymbols[i]+'</b> '+n+'</button>').join('');
+  $('cableRight').innerHTML=cableOrder.map(i=>'<button class="cable-port" style="--wire:'+cableColors[i]+'" data-terminal="'+i+'"><b>'+cableSymbols[i]+'</b> Terminal '+cableNames[i].split(' · ')[0]+'</button>').join('');
+  $('cableLines').innerHTML=Object.entries(cableMatches).map(([a,b])=>{const y1=27.5+55*Number(a),y2=27.5+55*cableOrder.indexOf(b);return '<path d="M0 '+y1+' C60 '+y1+' 100 '+y2+' 160 '+y2+'" stroke="'+cableColors[a]+'" stroke-width="5" fill="none"/>';}).join('');
+  $('cableLeft').querySelectorAll('button').forEach(b=>b.onclick=()=>{pick=+b.dataset.wire;render();});
+  $('cableRight').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(pick===null){$('cableFeedback').textContent='Selecciona un cable primero.';return;}setMatch(cableMatches,pick,+b.dataset.terminal);pick=null;render();save(true);});
+ }
+ render();$('cableClose').onclick=()=>{closeModal();save(true);};
+ $('cableCheck').onclick=()=>{if(!matchesCorrect(cableMatches,4)){$('cableFeedback').textContent='Comprueba los colores y símbolos: cada cable debe llegar a su terminal.';sound(180,.1);return;}cablesFixed=true;closeModal();save(true);sound(620,.25);toast('Sistema conectado · activa la consola de sonido');};
+}
+// Original educational percussion patterns, not a recording or a claim of exact traditional notation.
+const rhythmPatterns={cumbia:[0,2,1,2,0,2,1,2,0,2,1,2],porro:[0,1,2,1,0,1,2,2],tambora:[0,0,2,1,0,2,1,2]};
+const drumNames=['Tambor alegre','Llamador','Guacharaca'],drumKeys=['a','s','d'],drumColors=['#e0b47a','#91b9a4','#91b2d7'];
+let rhythmRun=null,rhythmTimer=0,rhythmDemoTimer=0,rhythmNodes=new Set();
+function percussion(kind){
+ try{
+  audio=audio||new(window.AudioContext||window.webkitAudioContext)();audio.resume?.().catch(()=>{});
+  const now=audio.currentTime,vol=audio.createGain(),dur=kind===2?.085:.16;vol.gain.setValueAtTime(.09,now);vol.gain.exponentialRampToValueAtTime(.001,now+dur);vol.connect(audio.destination);
+  let node;if(kind===2){const b=audio.createBuffer(1,Math.ceil(audio.sampleRate*dur),audio.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(i%7<3?1:.2);node=audio.createBufferSource();node.buffer=b;}else{node=audio.createOscillator();node.type=kind===0?'sine':'triangle';node.frequency.setValueAtTime(kind===0?190:310,now);node.frequency.exponentialRampToValueAtTime(kind===0?65:145,now+dur);}
+  node.connect(vol);rhythmNodes.add(node);node.onended=()=>{rhythmNodes.delete(node);try{node.disconnect();vol.disconnect();}catch(e){}};node.start(now);node.stop(now+dur);
+ }catch(e){}
+}
+function stopRhythm(){clearInterval(rhythmTimer);clearInterval(rhythmDemoTimer);rhythmTimer=rhythmDemoTimer=0;rhythmRun=null;for(const n of rhythmNodes){try{n.stop();}catch(e){}}rhythmNodes.clear();}
+function rhythmPuzzle(){
+ openModal('expressionRhythm','<div class="eyebrow">Restauración 05 · Parte 2</div><h2>El Caribe vuelve a sonar</h2><p>Escucha patrones de percusión originales inspirados en los ritmos del Caribe. El reto de cumbia se puede jugar con las teclas A, S, D o los botones.</p><div class="rhythm-demos"><button class="secondary" data-rhythm="cumbia">▶ Cumbia</button><button class="secondary" data-rhythm="porro">▶ Porro</button><button class="secondary" data-rhythm="tambora">▶ Tambora</button><button class="secondary" id="stopDemo">■ Detener</button></div><p class="muted">Patrones didácticos sintetizados, no transcripciones de ritmos tradicionales.</p><div id="rhythmTrack" class="rhythm-track"></div><div id="rhythmPrompt" class="rhythm-prompt" aria-live="polite">Elige un modo de juego.</div><div class="rhythm-pads">'+drumNames.map((n,i)=>'<button type="button" data-pad="'+i+'" style="--pad:'+drumColors[i]+'"><kbd>'+drumKeys[i].toUpperCase()+'</kbd><strong>'+n+'</strong></button>').join('')+'</div><p id="rhythmScore" class="feedback" aria-live="polite">Objetivo: 9 de 12 aciertos.</p><button class="primary" id="rhythmStart">Comenzar reto</button> <button class="secondary" id="rhythmAssist">Modo sin tiempo</button> <button class="secondary" id="rhythmClose">Volver</button>');
+ const pattern=rhythmPatterns.cumbia;
+ function paint(){
+  if(!rhythmRun)return;const r=rhythmRun,i=r.index;
+  $('rhythmTrack').innerHTML=pattern.map((v,j)=>'<span class="'+(j<i?(r.results[j]?'hit':'miss'):j===i?'current':'')+'" style="--pad:'+drumColors[v]+'">'+drumKeys[v].toUpperCase()+'</span>').join('');
+  $('rhythmPrompt').textContent=i<pattern.length?(r.assist?'Pulsa: ':'Al compás: ')+drumNames[pattern[i]]:'Secuencia terminada';
+  $('rhythmScore').textContent=r.hits+' aciertos · '+i+' / '+pattern.length+' pulsos';
+ }
+ function finish(){const r=rhythmRun;if(!r)return;const hits=r.hits;stopRhythm();if(hits>=9){rhythmFixed=true;closeModal();save(true);beginChapterMemory();}else{$('rhythmPrompt').textContent='Intenta otra vez, o utiliza el modo sin tiempo.';$('rhythmScore').textContent=hits+' / 12 aciertos. Necesitas 9.';}}
+ function advanceBeat(ok){const r=rhythmRun;if(!r)return;r.results.push(ok);if(ok)r.hits++;r.index++;if(r.index>=pattern.length){finish();return;}paint();if(r.assist)percussion(pattern[r.index]);}
+ function start(assist){
+  stopRhythm();rhythmRun={assist,index:0,hits:0,results:[],origin:performance.now()+700,lastCue:-1};paint();
+  if(assist){percussion(pattern[0]);return;}
+  $('rhythmPrompt').textContent='Prepárate…';const beat=680,windowMs=270;
+  rhythmTimer=setInterval(()=>{const r=rhythmRun;if(!r||modalType!=='expressionRhythm'){stopRhythm();return;}const now=performance.now();while(rhythmRun&&now>r.origin+r.index*beat+windowMs){advanceBeat(false);}if(!rhythmRun)return;const cue=Math.floor((now-r.origin)/beat+.00001);if(cue>=0&&cue<pattern.length&&cue!==r.lastCue){r.lastCue=cue;percussion(pattern[cue]);if(cue===r.index)paint();}},24);
+ }
+ function hit(k){percussion(k);const r=rhythmRun;if(!r)return;if(r.assist){advanceBeat(k===pattern[r.index]);return;}const delta=performance.now()-(r.origin+r.index*680);if(Math.abs(delta)<=270)advanceBeat(k===pattern[r.index]);}
+ $('rhythmStart').onclick=()=>start(false);$('rhythmAssist').onclick=()=>start(true);$('rhythmClose').onclick=()=>{closeModal();save(true);};
+ $('modal').querySelectorAll('[data-pad]').forEach(b=>b.onclick=()=>hit(+b.dataset.pad));
+ rhythmInput=hit;
+ $('modal').querySelectorAll('[data-rhythm]').forEach(b=>b.onclick=()=>{stopRhythm();const pat=rhythmPatterns[b.dataset.rhythm];let i=0;percussion(pat[i++]);rhythmDemoTimer=setInterval(()=>percussion(pat[i++%pat.length]),b.dataset.rhythm==='porro'?520:680);$('rhythmPrompt').textContent='Escuchando '+b.dataset.rhythm+' · pulsa Detener para salir.';});
+ $('stopDemo').onclick=()=>{stopRhythm();$('rhythmPrompt').textContent='Demostración detenida.';};
+ $('rhythmTrack').innerHTML=pattern.map(v=>'<span style="--pad:'+drumColors[v]+'">'+drumKeys[v].toUpperCase()+'</span>').join('');
+}
+let rhythmInput=null;
+window.addEventListener('keydown',e=>{if(modalType==='expressionRhythm'&&drumKeys.includes(e.key.toLowerCase())){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)rhythmInput?.(drumKeys.indexOf(e.key.toLowerCase()));}},true);
+window.addEventListener('pagehide',stopRhythm);
+closeModal=function(){if(modalType==='expressionRhythm'){stopRhythm();rhythmInput=null;}chapterBase.closeModal();};
+function beginChapterMemory(){closeModal();remember=true;chapterMemoryStart=performance.now();recEnd=chapterMemoryStart+14000;toast(scene==='accion'?'Recuerdo · 2020':'Recuerdo · La fiesta y el silencio');}
+function chapterDebrief(){
+ if(scene==='accion')dialogue('Ramón Hernández','ramon',['Primero recortaron el personal. Después, las rondas de mantenimiento. En este recuerdo quedábamos tres para todo el edificio.','Un proyecto así necesita respaldo público sólido. Guarda el llavero; debemos seguir investigando.'],()=>{actionDebriefed=true;save(true);toast('Cuarta pista añadida · recoge el llavero');},[['¿Quién decidió cerrar?','No fue una sola firma. Fue la plata que no llegaba, año tras año.'],['¿Por qué se quedó usted?','Porque alguien tenía que cuidarlo. Esto también es mío.']]);
+ else dialogue('Fabio Ojeda','fabio',['No se dañó de un día para otro. Fueron años sin inversión. Cada cosa que se apagaba, se quedaba apagada.','El tambor guarda la memoria de la fiesta. Llévalo al Archivo de Samuel.'],()=>{expressionDebriefed=true;save(true);toast('Quinta pista añadida · recoge el tambor');});
+}
+afterMemory=function(){if(!chapterLayouts[scene]){chapterBase.afterMemory();return;}if(!remember)return;remember=false;chapterDebrief();};
+function chapterFinish(){openModal('finish','<div class="eyebrow">Fin de esta versión candidata · 5 de 6 salas</div><h2>La fiesta no se olvida</h2><p>Has recuperado cinco fragmentos. La última pieza te espera en la Sala Gabriel García Márquez, junto a los documentos de Marcela.</p><div class="slot filled">Tambor pequeño recuperado</div><button id="close" class="primary">Seguir explorando</button>');$('close').onclick=closeModal;save(true);}
+interact=function(o=near){
+ if(!o||dlg||modalType||remember)return;
+ if(scene==='palabra'&&o.name==='Sala de la Acción'){if(tapeCollected)changeScene('accion');else toast('Recoge primero el casete.');return;}
+ if(!chapterLayouts[scene]){chapterBase.interact(o);return;}path=[];autoAction=null;
+ if(o.type==='door'){
+  if(o.name==='Sala de la Palabra')changeScene('palabra');
+  else if(o.name==='Sala de la Acción')changeScene('accion');
+  else if(o.name==='Sala de la Expresión'){if(keyCollected)changeScene('expresion');else toast('Recoge primero el llavero.');}
+  else if(o.name==='Sala García Márquez'){if(drumCollected)chapterFinish();else toast('Recoge primero el tambor.');}return;
+ }
+ if(scene==='accion'){
+  if(o.name==='Ramón'){if(actionRestored&&!actionDebriefed){logResults();return;}dialogue('Ramón Hernández','ramon',actionRestored?['Estas llaves guardan una parte de nuestra historia.']:['Aquí anotaba todo: quién entraba, qué se dañaba. Esta sala hablaba del trabajo, la economía y la política de la región.','Reconstruye las páginas de la bitácora. Las cifras del ejercicio son una simulación, no datos históricos.'],()=>{actionTalk=true;save(true);toast(actionRestored?'Memoria restaurada':'Investiga la bitácora');});return;}
+  if(o.type==='logbook'){if(!actionTalk)toast('Habla primero con Ramón.');else if(actionRestored)logResults();else logPuzzle();return;}
+  if(o.type==='key'){if(!actionDebriefed){toast('Completa la bitácora y el recuerdo.');return;}if(keyCollected){toast('El llavero ya está en el Archivo.');return;}keyCollected=true;sound(790,.25);toast('Fragmento recuperado · Llavero de vigilancia');updateHUD();save(true);return;}
+ }else{
+  if(o.name==='Fabio'){if(rhythmFixed&&!expressionDebriefed){beginChapterMemory();return;}dialogue('Fabio Ojeda','fabio',rhythmFixed?['La fiesta volvió a sonar. No dejes que se apague otra vez.']:['Yo mantenía las pantallas, el sonido y las experiencias interactivas. Cuando se dañaba una pieza, no había con qué cambiarla.','Ayúdame a reconectar el sistema. Si funciona, vas a oír cómo sonaba esta sala.'],()=>{expressionTalk=true;save(true);toast(cablesFixed?'Prueba la consola de sonido':'Revisa el tablero de cables');});return;}
+  if(o.type==='cablepanel'){if(!expressionTalk)toast('Habla primero con Fabio.');else if(cablesFixed)toast('Sistema conectado. Usa la consola.');else cablePuzzle();return;}
+  if(o.type==='mix'){if(!cablesFixed)toast('Primero reconecta el tablero.');else if(rhythmFixed&&!expressionDebriefed)beginChapterMemory();else rhythmPuzzle();return;}
+  if(o.type==='drum'){if(!expressionDebriefed){toast('Restaura el sonido y completa el recuerdo.');return;}if(drumCollected){toast('El tambor ya está en el Archivo.');return;}drumCollected=true;sound(790,.25);toast('Fragmento recuperado · Tambor pequeño');updateHUD();save(true);return;}
+ }
+ const notes={'Trabajo y oficios':'Herramientas y objetos recuerdan los oficios y las formas de trabajo de la región.','Comercio y transporte':'Los puertos y caminos conectaron a las comunidades con otros territorios.','Historia social':'La acción colectiva, los conflictos y las decisiones políticas forman parte de la historia regional.','Objetos de la región':'Cada objeto cotidiano conserva una memoria de quienes lo usaron.','Escritorio de mantenimiento':'Hay avisos pendientes y equipos que esperan reparación.','Cumbia':'La cumbia reúne memorias musicales y tradiciones de distintas comunidades.','Porro':'El porro es una expresión musical de gran arraigo en el Caribe colombiano.','Tambora':'La tambora reúne música, canto y celebración comunitaria.','Instrumentos del Caribe':'Tambor alegre, llamador y guacharaca tienen timbres diferentes. Puedes probarlos en la consola.'};
+ if(notes[o.name])dialogue('Investigador','player',[notes[o.name]],()=>{});
+};
+archive=function(){
+ const flags=fragmentFlags(),names=['Hoja de mangle','Máscara artesanal','Casete','Llavero de vigilancia','Tambor pequeño','Máquina de escribir'],icons=['♣','◈','▣','⚿','♪','◇'];
+ openModal('archive','<div class="eyebrow">Colección de memoria · '+flags.filter(Boolean).length+'/6</div><h2>Archivo de Samuel</h2><div class="slots">'+names.map((n,i)=>'<div class="slot '+(flags[i]?'filled':'')+'"><div style="font-size:25px">'+(flags[i]?icons[i]:'◇')+'</div>'+n+'</div>').join('')+'</div><p><button id="close" class="primary">Cerrar archivo</button></p>');$('close').onclick=closeModal;
+};
+expediente=function(){
+ const flags=clueFlags(),notes=[['El territorio','El museo era ambicioso y costoso de mantener.'],['Los pueblos','Las cifras eran buenas, pero el dinero nunca estuvo asegurado.'],['La voz','La ciudad se desconectó de su propio museo.'],['La historia','El presupuesto para cultura nunca alcanzó; un proyecto así necesita respaldo público sólido.'],['La fiesta','El deterioro fue lento: años sin mantenimiento.']];
+ openModal('case','<div class="eyebrow">Investigación · '+flags.filter(Boolean).length+'/6 pistas</div><h2>Expediente del cierre</h2>'+ (notes.map(([n,t],i)=>flags[i]?'<div class="logrow"><b>0'+(i+1)+' · '+n+'</b><p>'+t+'</p></div>':'').join('')||'<p>Todavía no has recuperado pistas.</p>')+'<p class="muted">Pistas de la ficción narrativa; no constituyen conclusiones históricas verificadas.</p><button id="close" class="primary">Cerrar expediente</button>');$('close').onclick=closeModal;
+};
+// Original pixel sprite for Fabio.
+const fabioCanvas=document.createElement('canvas');fabioCanvas.width=24;fabioCanvas.height=42;
+const fc=fabioCanvas.getContext('2d');[
+ [6,1,13,4,'#292c35'],[4,5,17,9,'#2e3037'],[7,6,12,11,'#986b4e'],[8,7,10,9,'#cd9871'],[8,10,3,2,'#33343b'],[15,10,3,2,'#33343b'],[9,15,9,3,'#644b3e'],[10,18,5,3,'#ab7959'],[5,21,15,12,'#30343e'],[6,21,13,11,'#487b7b'],[7,21,5,9,'#6a9b92'],[16,22,3,9,'#34565f'],[3,23,4,10,'#b78260'],[19,23,3,10,'#bb8964'],[3,22,4,4,'#487b7b'],[19,22,3,4,'#487b7b'],[7,31,12,9,'#455060'],[12,34,2,6,'#252c36'],[6,39,7,3,'#272b35'],[14,39,7,3,'#272b35'],[16,24,3,6,'#d5b57f'],[17,25,1,3,'#3b454a'],[3,4,2,11,'#4d5968'],[20,4,2,11,'#4d5968'],[4,2,16,2,'#737d86']
+].forEach(([x,y,w,h,col])=>{fc.fillStyle=col;fc.fillRect(x,y,w,h);});
+sprite=function(ctx,x,y,style,scale=1,anim=0){if(style!=='fabio'){chapterBase.sprite(ctx,x,y,style,scale,anim);return;}ctx.save();ctx.imageSmoothingEnabled=false;if(ctx.canvas.id==='portrait')ctx.drawImage(fabioCanvas,2,0,22,24,2,0,44,48);else{ctx.fillStyle='#171b2677';ctx.fillRect(x-9,y-2,18,3);ctx.drawImage(fabioCanvas,Math.round(x-12*scale),Math.round(y-42*scale),24*scale,42*scale);}ctx.restore();};
+function chapterDoor(o,unlocked){block(o.x,o.y,.95,.28,48,'#ab9c84','#5c606d','#3e4452');line(iso(o.x+.48,o.y+.29,2),iso(o.x+.48,o.y+.29,46),'#272b34',2);const [u,v]=iso(o.x+.5,o.y+.5);mark(u,v-58,unlocked?'›':'×');}
+function drawChapter09(){
+ const action=scene==='accion',elapsed=remember?Math.max(0,performance.now()-chapterMemoryStart):0,warm=action?actionRestored:cablesFixed;
+ rect(0,0,W,H,warm?'#4c4239':'#181e2a');
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const pts=[iso(x,y),iso(x+1,y),iso(x+1,y+1),iso(x,y+1)];texturedFace(pts,(warm?'memory':'lobby')+'_floor_'+Math.floor(noise(x,y,2)*4),warm?'#927d67':'#605b59',.9);line(pts[0],pts[1],warm?'#82715d':'#4b4850');if(!action&&x>=3&&x<=8&&y>=7&&y<=9)poly(pts,(x+y)%2?'#886c5b55':'#ab876744');}
+ for(let i=0;i<N;i++){let m=warm?'memory':'lobby';texturedFace([iso(i,0,76),iso(i+1,0,76),iso(i+1,0),iso(i,0)],m+'_wall_0',warm?'#a38a68':'#494652');texturedFace([iso(0,i,76),iso(0,i+1,76),iso(0,i+1),iso(0,i)],m+'_wall_1',warm?'#87755f':'#3d414c');}
+ if(hover&&walkable(hover.x,hover.y)&&started&&!dlg&&!modalType&&!remember)poly([iso(hover.x,hover.y),iso(hover.x+1,hover.y),iso(hover.x+1,hover.y+1),iso(hover.x,hover.y+1)],'#4e93c55c','#8ac6df');
+ for(const q of path)poly([iso(q.x+.15,q.y+.15),iso(q.x+.85,q.y+.15),iso(q.x+.85,q.y+.85),iso(q.x+.15,q.y+.85)],'#327eae72','#74c9e2');
+ const objects=chapterLayouts[scene].concat([{x:p.x,y:p.y,type:'player'}]);if(!action&&remember&&elapsed<10500){objects.push({x:4+Math.sin(elapsed/370)*.2,y:8,type:'visitor',style:'katia'},{x:6,y:9+Math.sin(elapsed/320)*.2,type:'visitor',style:'samuel'},{x:8,y:8+Math.sin(elapsed/390)*.2,type:'visitor',style:'paula'});}
+ objects.sort((a,b)=>a.x+a.y-b.x-b.y);
+ for(const o of objects){const {x,y,type}=o,[u,v]=iso(x+.5,y+.5);
+  if(type==='player'||type==='npc'||type==='visitor'){if(type==='player')poly([iso(x+.12,y+.12),iso(x+.88,y+.12),iso(x+.88,y+.88),iso(x+.12,y+.88)],'#296eab88','#83d4ed');sprite(g,u,v,type==='player'?'player':o.style,1,type==='player'&&walking||type==='visitor'?Math.round(Math.sin(Date.now()/110)):0);if(type==='npc'&&(action?!actionTalk||actionRestored&&!actionDebriefed:!expressionTalk||rhythmFixed&&!expressionDebriefed))mark(u,v-47,'!');}
+  else if(type==='wallcase'||type==='projection'){
+   block(x,y,1.8,.4,53,'#ae9878','#735744','#50443d');
+   const lit=type==='wallcase'?warm:rhythmFixed&&(!remember||elapsed<(o.kind+1)*3300);
+   poly(frontFace(x+.08,x+1.72,y+.41,7,47),lit?(type==='wallcase'?'#c2aa86':['#ab795d','#5d9189','#878fb2'][o.kind]):'#283641','#af9e80');
+   if(type==='wallcase'){for(let j=0;j<3;j++){const [a,b]=iso(x+.32+j*.54,y+.42,29);rect(a-6,b-9,12,15,'#584b41');rect(a-4,b-7,8,10,['#c3a47b','#a6a79a','#9a7d62'][j]);rect(a-3,b+5,6,1,'#e6d0a6');}}
+   else if(lit){for(let j=0;j<3;j++){const [a,b]=iso(x+.4+j*.48,y+.43,23);rect(a-3,b-9,6,6,'#edc69a');rect(a-5,b-3,10,9,['#e2ae59','#d17f6b','#e7d2a1'][j]);line([a-3,b+6],[a-6,b+13],'#352c36',2);line([a+3,b+6],[a+6,b+13],'#352c36',2);}}
+  }else if(type==='logbook'||type==='cablepanel'||type==='mix'){
+   block(x,y,1.8,1,17,'#b39a78','#735744','#50443d');const [a,b]=iso(x+.8,y+.5,18);
+   if(type==='logbook'){rect(a-16,b-9,32,17,'#594535');rect(a-14,b-8,28,14,'#d2bd96');line([a,b-8],[a,b+6],'#8a765b');for(let j=0;j<4;j++){rect(a-12,b-5+j*3,9,1,'#877760');rect(a+3,b-5+j*3,9,1,'#877760');}if(actionTalk&&!actionRestored)mark(u,v-33,'!');}
+   else{rect(a-17,b-10,34,20,'#28313c');for(let j=0;j<4;j++){rect(a-13+j*7,b-7,4,4,cableColors[j]);if(type==='cablepanel'&&cablesFixed)line([a-11+j*7,b-4],[a-11+j*7,b+6],cableColors[j],2);else rect(a-12+j*7,b+1,3,7,'#6c7376');}if(type==='cablepanel'&&expressionTalk&&!cablesFixed||type==='mix'&&cablesFixed&&!rhythmFixed)mark(u,v-36,'!');}
+  }else if(type==='speaker'){block(x,y,.8,.65,46,'#5b626a','#343b46','#252a35');const [a,b]=iso(x+.4,y+.67,28);for(let j=0;j<2;j++){g.beginPath();g.arc(a,b+j*13,6,0,Math.PI*2);g.fillStyle='#171d27';g.fill();g.strokeStyle='#7d8381';g.stroke();}}
+  else if(type==='instrument'){block(x,y,1.7,.7,12,'#b29877','#735744','#50443d');for(let j=0;j<3;j++)block(x+.1+j*.5,y+.15,.32,.4,14+j*4,'#d9c29a','#9b6b43','#68482e',12);}
+  else if(type==='key'||type==='drum'){block(x,y,.8,.8,13,'#ac9579','#735744','#50443d');const available=type==='key'?actionDebriefed&&!keyCollected:expressionDebriefed&&!drumCollected;if(available){if(type==='key'){g.beginPath();g.arc(u-4,v-27,5,0,Math.PI*2);g.strokeStyle='#dabb78';g.lineWidth=2;g.stroke();line([u,v-24],[u+8,v-18],'#dabb78',3);rect(u+5,v-19,4,5,'#dabb78');}else{block(x+.22,y+.22,.36,.36,14,'#dfc79c','#a76c47','#71492e',13);}mark(u,v-42,'!');}}
+  else if(type==='door'){chapterDoor(o,o.name==='Sala de la Palabra'||o.name==='Sala de la Acción'||o.name==='Sala de la Expresión'&&keyCollected||o.name==='Sala García Márquez'&&drumCollected);}
+  else drawObj(o);
+ }
+ if(!warm||remember&&!action&&elapsed>9500){const [u,v]=iso(p.x+.5,p.y+.5,12);const grad=g.createRadialGradient(u,v,flash?30:5,u,v,flash?180:100);grad.addColorStop(0,'#10152500');grad.addColorStop(1,'#090c18a0');g.fillStyle=grad;g.fillRect(0,0,W,H);}
+ if(remember){
+  if(action){rect(0,0,W,H,'#151923e5');worldText('RECUERDO · 2020',320,49,18,'#ebd2a4');rect(243,79,154,185,'#a18e72');rect(249,85,142,173,'#262f3b');rect(252,88,65,166,'#3e5059');rect(323,88,65,166,'#34444f');line([320,88],[320,254],'#b2a48d',4);for(let i=0;i<9;i++){const a=270+i*12,b=167+Math.sin(i*1.5)*6;g.beginPath();g.ellipse(a,b,7,4,0,0,Math.PI*2);g.strokeStyle='#c4ad7f';g.lineWidth=2;g.stroke();}rect(310,163,20,18,'#c7a56b');sprite(g,215,260,'ramon');worldText(elapsed<6500?'Ramón se despide de las salas.':'Las puertas quedan cerradas.',320,292,12,'#f0dcb9');}
+  else{rect(0,0,W,H,elapsed>9900?'#1117249c':'#e7ae5820');worldText('RECUERDO · LA FIESTA',320,43,19,'#ffdda2');worldText(elapsed<5000?'Las voces, los ritmos y el baile.':elapsed<10000?'Una a una, las pantallas se apagan.':'Y vuelve el silencio.',320,62,11,'#ffdda2');}
+  worldText('E / Enter para continuar',320,333,10,'#ead3a7');
+ }
+ if(near&&!dlg&&!modalType&&!remember){const [u,v]=iso(near.x+.5,near.y+.5,['npc','door','wallcase','projection'].includes(near.type)?57:37);g.font='bold 10px monospace';const w=g.measureText(near.name).width+12;rect(u-w/2,v-7,w,13,'#202333ee');worldText(near.name,u,v+3);}
+}
+const chapterStyle=document.createElement('style');chapterStyle.textContent='.sim-notice{padding:8px 10px;margin:10px 0;color:#f4d59a;background:#5f4b2d66;border:1px solid #c09c64;font-size:12px}.log-puzzle{display:grid;grid-template-columns:1.35fr 1fr;gap:13px}.log-puzzle h3{font-size:14px;color:#e3c698}.record-card{display:flex;flex-direction:column;gap:4px;text-align:left;width:100%;padding:8px;margin:5px 0;background:#30364a;border:1px solid #88765b}.record-card span,.record-card b,.record-card small{font-size:11px}.record-card small{color:#c4b59a}.record-card.chosen,.cable-port.chosen{outline:2px solid #f4ce8e;background:#514b3c}.year-card{min-height:60px}.decline-chart{display:block;width:100%;max-height:280px;background:#171d2a}.chart-legend,.rhythm-demos{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.chart-legend{font-size:12px}.cable-panel{display:grid;grid-template-columns:1fr minmax(45px,120px) 1fr;align-items:stretch;background:#171c29;padding:8px;gap:0}.cable-panel>div{display:grid;grid-template-rows:repeat(4,55px)}.cable-port{background:#303749;border:1px solid #776c58;margin:3px 0;font-size:11px;text-align:left;padding:5px}.cable-port b{color:var(--wire);font-size:18px}.cable-panel svg{width:100%;height:220px}.rhythm-track{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin:10px 0}.rhythm-track span{display:grid;place-items:center;min-height:32px;background:#242d3c;border:1px solid var(--pad);color:var(--pad);font-weight:700}.rhythm-track .current{outline:2px solid #fff0bd;background:#67543a}.rhythm-track .hit{background:#37694f;color:#fff}.rhythm-track .miss{background:#713f43;color:#fff}.rhythm-prompt{padding:12px;text-align:center;background:#171d2a;color:#f3d39e;font-weight:700}.rhythm-pads{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.rhythm-pads button{display:grid;gap:6px;place-items:center;min-height:76px;border:2px solid var(--pad);background:#303646;color:var(--pad);font-size:12px}.rhythm-pads button:active{background:#675b49}.rhythm-pads kbd{font-size:20px}@media(max-width:600px){.log-puzzle{grid-template-columns:1fr 1fr;gap:7px}.record-card{padding:6px}.cable-panel{grid-template-columns:1fr 38px 1fr}.rhythm-track{grid-template-columns:repeat(6,1fr)}}';document.head.append(chapterStyle);
+
+clearState();updateHUD();titleScreen();document.head.append(brandStyle);
 })();
 </script></body></html>
