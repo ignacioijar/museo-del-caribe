@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Museo del Caribe — La memoria que se apagó</title><link rel="stylesheet" href="src/style.css"><link rel="icon" type="image/svg+xml" href="assets/brand/simbolo-museo.svg"></head><body><main id="game"><canvas id="world" width="640" height="360" aria-label="Museo isométrico explorable"></canvas><div id="hud"><div class="top"><div class="panel"><div class="eyebrow">Museo del Caribe · 2026</div><div class="brand" id="roomTitle">Vestíbulo</div><div class="muted" id="progress">Fragmentos 0 / 6</div></div><div class="panel" id="objective"><b>OBJETIVO ACTUAL</b><br><span id="goal">Habla con Katia.</span></div></div><div class="bottom"><div><div class="panel controls"><kbd>W A S D</kbd> / flechas · mover<br><kbd>E</kbd> interactuar · <kbd>F</kbd> linterna<br>Clic en el suelo para caminar</div><div class="touch"><span></span><button data-move="up">↑</button><span></span><button data-move="left">←</button><button data-move="down">↓</button><button data-move="right">→</button></div></div><button id="action">E · Interactuar</button><div class="tools"><button id="flash">F · Luz</button><button id="archive">I · Archivo</button><button id="case">Tab · Expediente</button><button id="pause">☰</button></div></div></div><div id="toast" class="toast"></div><div id="dialog" class="panel dialog" hidden><canvas class="portrait" id="portrait" width="48" height="48"></canvas><div><h3 id="speaker"></h3><p id="speech"></p><div id="choices"></div><button id="next" class="primary">Continuar ›</button></div></div><div class="overlay" id="overlay"><section class="modal" id="modal"></section></div><div class="intro" id="intro"><div class="intro-content"><div class="eyebrow">Barranquilla · Una aventura de memoria</div><h1>Museo<br>del Caribe</h1><h2>La memoria que se apagó</h2><p>Seis años después del cierre, un investigador vuelve al museo. Entre objetos olvidados y recuerdos, comienza la búsqueda de lo que la ciudad perdió.</p><button id="start" class="primary">▶ Comenzar investigación</button><small>PROTOTIPO 1.0 · HISTORIA COMPLETA</small></div></div></main>
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Museo del Caribe — La memoria que se apagó</title><link rel="stylesheet" href="src/style.css"><link rel="icon" type="image/svg+xml" href="assets/brand/simbolo-museo.svg"></head><body><main id="game"><canvas id="world" width="640" height="360" aria-label="Museo isométrico explorable"></canvas><div id="hud"><div class="top"><div class="panel"><div class="eyebrow">Museo del Caribe · 2026</div><div class="brand" id="roomTitle">Vestíbulo</div><div class="muted" id="progress">Fragmentos 0 / 6</div></div><div class="panel" id="objective"><b>OBJETIVO ACTUAL</b><br><span id="goal">Habla con Katia.</span></div></div><div class="bottom"><div><div class="panel controls"><kbd>W A S D</kbd> / flechas · mover<br><kbd>E</kbd> interactuar · <kbd>F</kbd> linterna<br>Clic en el suelo para caminar</div><div class="touch"><span></span><button data-move="up">↑</button><span></span><button data-move="left">←</button><button data-move="down">↓</button><button data-move="right">→</button></div></div><button id="action">E · Interactuar</button><div class="tools"><button id="flash">F · Luz</button><button id="archive">I · Archivo</button><button id="case">Tab · Expediente</button><button id="pause">☰</button></div></div></div><div id="toast" class="toast"></div><div id="dialog" class="panel dialog" hidden><canvas class="portrait" id="portrait" width="48" height="48"></canvas><div><h3 id="speaker"></h3><p id="speech"></p><div id="choices"></div><button id="next" class="primary">Continuar ›</button></div></div><div class="overlay" id="overlay"><section class="modal" id="modal"></section></div><div class="intro" id="intro"><div class="intro-content"><div class="eyebrow">Barranquilla · Una aventura de memoria</div><h1>Museo<br>del Caribe</h1><h2>La memoria que se apagó</h2><p>Seis años después del cierre, un investigador vuelve al museo. Entre objetos olvidados y recuerdos, comienza la búsqueda de lo que la ciudad perdió.</p><button id="start" class="primary">▶ Comenzar investigación</button><small>V1.0.1 BETA · HISTORIA COMPLETA</small></div></div></main>
 <script src="src/game.js"></script><script src="assets/sprites/concept-pixels.js?v=042"></script><script src="src/visual-packs.js?v=042"></script><script>
 
 /* v0.5 — Acto I, save slots and camera. Extension of the stable 0.4.2 engine. */
@@ -10,6 +10,7 @@ let gaboTalk=false,noteFound=false,gaboDebriefed=false,typewriterCollected=false
 let actionTalk=false,actionRestored=false,actionDebriefed=false,keyCollected=false,expressionTalk=false,cablesFixed=false,rhythmFixed=false,expressionDebriefed=false,drumCollected=false,logMatches={},cableMatches={},chapterMemoryStart=0;
 let wordTalk=false,wordRestored=false,wordDebriefed=false,tapeCollected=false,wordOrder=[2,0,3,1],wordErrors=0,wordMemoryStart=0;
 let peopleTalk=false,peopleRestored=false,maskCollected=false,peopleOrder=[],peopleErrors=0,peopleMemorySeen=false;
+let pendingMemory='',storageProblem=false;
 let testing=false,entered=false,saveTime=0,saveHash='',zoom=1,follow=true,actual=1,tx=0,ty=0;
 try{const pref=JSON.parse(localStorage.getItem(CAM)||'null');if(pref){zoom=[1,1.25,1.5].includes(pref.zoom)?pref.zoom:1;follow=pref.follow!==false;}}catch(e){}
 function cameraPreference(){try{localStorage.setItem(CAM,JSON.stringify({zoom,follow}));}catch(e){}}
@@ -18,7 +19,7 @@ function readSave(){
   const s=JSON.parse(localStorage.getItem(SAVE)||'null');
   if(!s||s.version!==1||!['exterior','lobby','nature','gente','palabra','accion','expresion','gabo','reconstruccion'].includes(s.scene)||!s.player||!Number.isInteger(s.player.x)||!Number.isInteger(s.player.y)||s.player.x<0||s.player.x>=N||s.player.y<0||s.player.y>=N||!Array.isArray(s.solved))return null;
   if(s.scene!=='exterior'&&(!s.entered||!s.katia||!s.ramon))return null;
-  if(['nature','gente','palabra','accion','expresion','gabo','reconstruccion'].includes(s.scene)&&!s.samuel)return null;
+  if(['nature','gente','palabra','accion','expresion','gabo','reconstruccion'].includes(s.scene)&&!s.samuel){s.scene='lobby';s.player={x:8,y:8,dir:0};s.pendingMemory='';}
   if(['gente','palabra','accion','expresion','gabo','reconstruccion'].includes(s.scene)&&!s.collected)return null;
   if(['palabra','accion','expresion','gabo','reconstruccion'].includes(s.scene)&&!s.maskCollected)return null;
   if(['accion','expresion','gabo','reconstruccion'].includes(s.scene)&&!s.tapeCollected)return null;
@@ -29,13 +30,13 @@ function readSave(){
  }catch(e){return null;}
 }
 function snapshot(){
- return {version:1,scene,player:{x:Math.round(p.x),y:Math.round(p.y),dir:p.dir||0},flash,katia,samuel,ramon,entered,natureTalk,completed,collected,solved:[...solved],peopleTalk,peopleRestored,maskCollected,peopleOrder,peopleMemorySeen,wordTalk,wordRestored,wordDebriefed,tapeCollected,wordOrder,actionTalk,actionRestored,actionDebriefed,keyCollected,expressionTalk,cablesFixed,rhythmFixed,expressionDebriefed,drumCollected,logMatches,cableMatches,gaboTalk,noteFound,gaboDebriefed,typewriterCollected,docsSeen,finalPlaced,museumAwake,publicationDone,endingDone,time:Date.now()};
+ return {version:1,scene,player:{x:Math.round(p.x),y:Math.round(p.y),dir:p.dir||0},flash,katia,samuel,ramon,entered,natureTalk,completed,collected,solved:[...solved],peopleTalk,peopleRestored,maskCollected,peopleOrder,peopleMemorySeen,wordTalk,wordRestored,wordDebriefed,tapeCollected,wordOrder,actionTalk,actionRestored,actionDebriefed,keyCollected,expressionTalk,cablesFixed,rhythmFixed,expressionDebriefed,drumCollected,logMatches,cableMatches,gaboTalk,noteFound,gaboDebriefed,typewriterCollected,docsSeen,finalPlaced,museumAwake,publicationDone,endingDone,pendingMemory:remember?scene:pendingMemory,time:Date.now()};
 }
 function save(force=false){
- if(!started||testing||dlg||remember||(!force&&(modalType||path.length)))return false;
+ if(!started||testing||(!force&&(dlg||remember||modalType||path.length)))return false;
  const data=snapshot(),hash=JSON.stringify({...data,time:0});
  if(hash===saveHash&&!force)return true;
- try{localStorage.setItem(SAVE,JSON.stringify(data));saveHash=hash;return true;}catch(e){return false;}
+ try{localStorage.setItem(SAVE,JSON.stringify(data));saveHash=hash;storageProblem=false;return true;}catch(e){storageProblem=true;return false;}
 }
 function restore(s){
  entered=!!s.entered;katia=!!s.katia;samuel=!!s.samuel;ramon=!!s.ramon;flash=s.flash!==false;natureTalk=!!s.natureTalk;
@@ -54,10 +55,11 @@ function restore(s){
  if(s.scene==='accion'&&!tapeCollected)s={...s,scene:'palabra',player:{x:7,y:10}};
  if(s.scene==='palabra'&&!maskCollected)s={...s,scene:collected?'gente':'nature',player:{x:7,y:10}};
  if(s.scene==='gente'&&!collected)s={...s,scene:'nature',player:{x:8,y:10}};
- scene=s.scene;p={...s.player};if(!walkable(p.x,p.y))p=scene==='exterior'?{x:9,y:9,dir:0}:scene==='lobby'?{x:5,y:8,dir:0}:{x:8,y:10,dir:0};
+ scene=s.scene;pendingMemory=validPendingMemory(s.pendingMemory,scene)?s.pendingMemory:'';p={...s.player};if(!walkable(p.x,p.y))p=scene==='exterior'?{x:9,y:9,dir:0}:scene==='lobby'?{x:5,y:8,dir:0}:{x:8,y:10,dir:0};
  path=[];autoAction=null;hover=null;near=null;selected=null;errors=0;remember=false;recEnd=0;dlg=null;keys.clear();$('dialog').hidden=true;closeModal();snapCamera();
 }
 function clearState(){
+ pendingMemory='';storageProblem=false;saveHash='';
  gaboTalk=noteFound=gaboDebriefed=typewriterCollected=museumAwake=publicationDone=endingDone=false;docsSeen=[];finalPlaced=[];finalMemoryStart=0;
  actionTalk=actionRestored=actionDebriefed=keyCollected=expressionTalk=cablesFixed=rhythmFixed=expressionDebriefed=drumCollected=false;logMatches={};cableMatches={};chapterMemoryStart=0;
  wordTalk=wordRestored=wordDebriefed=tapeCollected=false;wordOrder=[2,0,3,1];wordErrors=0;wordMemoryStart=0;
@@ -89,7 +91,7 @@ goal=function(){
 updateHUD=function(){
  original.updateHUD();
  if(scene==='exterior'){$('roomTitle').textContent='Parque Cultural del Caribe';$('goal').textContent=goal();}
- const label=$('saveState');if(label)label.textContent=testing?'Modo prueba · sin guardado': 'Guardado local';
+ const label=$('saveState');if(label)label.textContent=testing?'Modo prueba · sin guardado':storageProblem?'No se pudo guardar':'Guardado local';
 };
 changeScene=function(s){
  if(s==='exterior'){scene=s;p={x:9,y:9,dir:0};path=[];autoAction=null;near=null;hover=null;updateHUD();}
@@ -119,7 +121,7 @@ interact=function(o=near){
   dialogue('Investigador','player',['Museo del Caribe. Un espacio para la memoria de la región.','Seis años. Y la ciudad sigue pasando por aquí como si nunca hubiera existido.'],()=>{});return;
  }
 };
-advance=function(){original.advance();if(!dlg)save(true);};
+advance=function(){original.advance();if(!dlg){if(!remember)pendingMemory='';save(true);}};
 $('next').onclick=advance;
 const oldMove=move;move=function(key){if(path.length)return;oldMove(key);};
 function worldText(t,x,y,size=10,color='#f0d3a0'){g.font='bold '+size+'px monospace';g.textAlign='center';g.fillStyle=color;g.fillText(t,Math.round(x),Math.round(y));}
@@ -347,7 +349,7 @@ function startGame(mode,s){
  if(mode==='new'){
   openModal('arrival','<div class="eyebrow">ACTO I · LA LLEGADA</div><h2>Barranquilla, 2026</h2><p>Seis años después del cierre del Museo del Caribe.</p><p>Las puertas permanecen selladas. La ciudad sigue su camino.</p><p><em>Seis años. Y la ciudad sigue pasando por aquí como si nunca hubiera existido.</em></p><button class="primary" id="arrivalGo">Entrar en la historia ›</button>');
   $('arrivalGo').onclick=()=>{closeModal();save(true);};
- }else toast(testing?'Modo desarrollador · no altera tu partida':'Investigación recuperada');
+ }else{toast(testing?'Modo desarrollador · no altera tu partida':'Investigación recuperada');if(mode==='continue')resumePendingMemory();}
  save(true);
 }
 const intro=document.querySelector('.intro-content'),start=$('start'),small=intro.querySelector('small');
@@ -358,8 +360,8 @@ const resume=addButton(menu,'Continuar partida',()=>{const s=readSave();if(s)sta
 const setting=addButton(menu,'Configuración gráfica',()=>{const picker=intro.querySelector('.visual-picker');picker.hidden=!picker.hidden;setting.setAttribute('aria-expanded',String(!picker.hidden));});setting.setAttribute('aria-expanded','true');
 addButton(menu,'Controles',()=>{openModal('controls','<h2>Controles</h2><p>WASD / flechas: caminar. Clic: ir a un punto o hablar. E: interactuar. F: luz. I: Archivo. Tab: Expediente. Esc: pausa. Usa + y − para el zoom.</p><button class="primary" id="close">Cerrar</button>');$('close').onclick=closeModal;});
 addButton(menu,'Modo desarrollador',()=>{openModal('dev','<h2>Prueba de escenas</h2><p>Esta sesión no modifica tu partida guardada.</p><div id="devOptions"></div><button class="secondary" id="close">Volver</button>');const dest=$('devOptions');for(const [name,room] of [['Exterior','exterior'],['Vestíbulo','lobby'],['Naturaleza','nature'],['Gente','gente'],['Palabra','palabra'],['Acción','accion'],['Expresión','expresion'],['García Márquez','gabo'],['Desenlace','reconstruccion']])addButton(dest,name,()=>{const s=chapterDevSave(room);startGame('test',s);});$('close').onclick=closeModal;});
-addButton(menu,'Créditos',()=>{openModal('credits','<h2>Créditos</h2><p>Museo del Caribe: la memoria que se apagó.</p><p>Prototipo narrativo independiente. Escenarios y personajes recreados para la ficción. Datos históricos y financieros pendientes de verificación.</p><button class="primary" id="close">Volver</button>');$('close').onclick=closeModal;});
-intro.insertBefore(menu,small);cameraControls(intro);small.textContent='VERSIÓN 1.0 · HISTORIA COMPLETA';
+addButton(menu,'Créditos',()=>{openModal('credits','<h2>Créditos</h2><p>Museo del Caribe: la memoria que se apagó.</p><p>Videojuego narrativo independiente · V1.0.1 Beta. Escenarios y personajes recreados para la ficción. Datos históricos y financieros pendientes de verificación.</p><button class="primary" id="close">Volver</button>');$('close').onclick=closeModal;});
+intro.insertBefore(menu,small);cameraControls(intro);small.textContent='V1.0.1 BETA · HISTORIA COMPLETA';
 const tools=document.querySelector('.tools'), saveLabel=document.createElement('span');saveLabel.id='saveState';saveLabel.className='muted';tools.append(saveLabel);
 pause=function(){
  original.pause();
@@ -377,11 +379,12 @@ window.addEventListener('keydown',e=>{
  else if(modalType&&e.key==='Tab')e.stopImmediatePropagation();
  else if(modalType&&/INPUT|SELECT|TEXTAREA/.test(e.target?.tagName||'')&&e.key!=='Escape')e.stopImmediatePropagation();
 },true);
-window.addEventListener('pagehide',()=>save());
+window.addEventListener('pagehide',()=>save(true));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save(true);});
 setInterval(()=>{if(Date.now()-saveTime>1800){saveTime=Date.now();save();}},900);
 const css=document.createElement('style');css.textContent='.new-menu{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.new-menu .primary,.new-menu .secondary{margin:0;padding:8px 12px}.new-menu button:disabled{opacity:.42;cursor:default}.camera-options{display:flex;flex-wrap:wrap;gap:12px;color:#d7c7b4;font-size:12px;margin:9px 0}.camera-options label{display:flex;align-items:center;gap:4px}.camera-options select{background:#272b40;color:#f5e6ce;border:1px solid #9e8b70;padding:3px}#saveState{align-self:center}.intro:has(~.overlay.on){pointer-events:none}.overlay.on{z-index:30}.intro-content{padding-bottom:12px}.visual-picker[hidden]{display:none}.intro{align-items:safe center}.intro .primary{margin-top:7px}#devOptions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}@media(max-height:720px){.intro{align-items:flex-start}.intro h1{font-size:clamp(28px,5vw,48px)}.intro small{margin-top:8px}}';
 document.head.append(css);
-window.MuseoRelease={version:'1.0',saveStatus:()=>({testing,hasSave:!!readSave()}),camera:()=>({zoom,follow})};
+window.MuseoRelease={version:'1.0.1-beta',saveStatus:()=>({testing,hasSave:!!readSave()}),camera:()=>({zoom,follow})};
 
 // v0.6 — Sala de la Gente. Original illustration cards and scene-specific exhibits.
 const peopleLayout=[
@@ -444,7 +447,7 @@ function timeline(){
  render();
  $('closeTime').onclick=()=>{closeModal();save(true);};
  $('verifyTime').onclick=()=>{
-  if(peopleOrder.every((n,i)=>n===i)){peopleRestored=true;peopleErrors=0;closeModal();remember=true;recEnd=performance.now()+20000;toast('Recuerdo recuperado · 2015');for(let i=0;i<5;i++)setTimeout(()=>sound(400+i*90,.25),i*160);return;}
+  if(peopleOrder.every((n,i)=>n===i)){peopleRestored=true;peopleErrors=0;closeModal();remember=true;recEnd=performance.now()+20000;save(true);toast('Recuerdo recuperado · 2015');for(let i=0;i<5;i++)setTimeout(()=>sound(400+i*90,.25),i*160);return;}
   peopleErrors++;sound(180,.14);
   $('timeFeedback').textContent=peopleErrors>=2?'Paula: empieza por los pueblos originarios; sigue con la época colonial, la República, el siglo XX y el presente.':'Todavía no están en orden. Vuelve a intentarlo.';
   if(peopleErrors>=2){const card=$('timeCards').querySelector('[data-pos="'+peopleOrder.indexOf(0)+'"]');if(card)card.classList.add('time-hint');}
@@ -455,7 +458,7 @@ function peopleDebrief(){
 }
 afterMemory=function(){if(scene!=='gente'){oldAfter();return;}if(!remember)return;remember=false;peopleDebrief();};
 function peopleFinish(){
- openModal('finish','<div class="eyebrow">Fin del prototipo · 2 de 6 salas</div><h2>La memoria de los pueblos</h2><p>Has recuperado el territorio y la memoria de quienes habitan el Caribe. La siguiente sala será la de la Palabra.</p><div class="slot filled">Máscara artesanal recuperada</div><p><button id="close" class="primary">Seguir explorando</button></p>');$('close').onclick=closeModal;save(true);
+ openModal('finish','<div class="eyebrow">Fin de capítulo · 2 de 6 salas</div><h2>La memoria de los pueblos</h2><p>Has recuperado el territorio y la memoria de quienes habitan el Caribe. La siguiente sala será la de la Palabra.</p><div class="slot filled">Máscara artesanal recuperada</div><p><button id="close" class="primary">Seguir explorando</button></p>');$('close').onclick=closeModal;save(true);
 }
 interact=function(o=near){
  if(!o||dlg||modalType||remember)return;
@@ -604,13 +607,13 @@ function wordPuzzle(){
 function playRecovered(){
  openModal('wordListen','<div class="eyebrow">Grabación restaurada</div><h2>Las voces que quedan</h2><p id="wordCaption" aria-live="polite">El relato vuelve a escucharse. Al final, aparecen las voces de la ciudad.</p><details><summary>Leer transcripción completa</summary><p>'+oralStory.join(' ')+'</p><p>'+cityVoices.map((s,i)=>'Voz '+(i+1)+': '+s).join('<br>')+'</p></details><button id="wordPlay" class="primary">▶ Reproducir grabación completa</button> <button id="wordRemember" class="secondary">Ver recuerdo ›</button>');
  $('wordPlay').onclick=()=>{tapeNoise();speakLines(oralStory.concat(cityVoices),(line,i)=>{const el=$('wordCaption');if(el)el.textContent=(i>4?'Voz '+(i-4)+': ':'Relato: ')+line;},()=>{const el=$('wordCaption');if(el)el.textContent='Fin de la grabación. La ciudad se había acostumbrado al silencio.';});};
- $('wordRemember').onclick=()=>{closeModal();remember=true;wordMemoryStart=performance.now();recEnd=wordMemoryStart+18000;toast('Recuerdo · El silencio de la ciudad');sound(270,.35);};
+ $('wordRemember').onclick=()=>{closeModal();remember=true;wordMemoryStart=performance.now();recEnd=wordMemoryStart+18000;save(true);toast('Recuerdo · El silencio de la ciudad');sound(270,.35);};
 }
 function wordDebrief(){
  dialogue('Samuel Torres','samuel',['Durante años nadie habló del tema. Fue como si se volviera normal que estuviera cerrado.','La ciudad se desconectó de su propio museo. Guarda la cinta; todavía nos falta entender qué pasó.'],()=>{wordDebriefed=true;toast('Pista añadida al Expediente · recoge el casete');save(true);});
 }
 afterMemory=function(){if(scene!=='palabra'){wordBase.afterMemory();return;}if(!remember)return;remember=false;stopVoices();wordDebrief();};
-function wordFinish(){openModal('finish','<div class="eyebrow">Fin del prototipo · 3 de 6 salas</div><h2>Las voces vuelven</h2><p>Has recuperado el territorio, los pueblos y la voz. En la Sala de la Acción investigaremos el declive y el cierre del museo.</p><div class="slot filled">Casete recuperado</div><p><button id="close" class="primary">Seguir explorando</button></p>');$('close').onclick=closeModal;save(true);}
+function wordFinish(){openModal('finish','<div class="eyebrow">Fin de capítulo · 3 de 6 salas</div><h2>Las voces vuelven</h2><p>Has recuperado el territorio, los pueblos y la voz. En la Sala de la Acción investigaremos el declive y el cierre del museo.</p><div class="slot filled">Casete recuperado</div><p><button id="close" class="primary">Seguir explorando</button></p>');$('close').onclick=closeModal;save(true);}
 interact=function(o=near){
  if(!o||dlg||modalType||remember)return;
  if(scene==='gente'&&o.name==='Sala de la Palabra'){if(maskCollected)changeScene('palabra');else toast('Recupera primero la máscara artesanal.');return;}
@@ -697,7 +700,7 @@ function titleScreen(){
  action(settings,'⚙','Configuración','Gráficos y cámara','title-extra');
  action(controls,'⌨','Controles','Teclado y táctil','title-extra');
  action(dev,'⌘','Modo desarrollador','Probar escenas','title-extra');
- action(credits,'◇','Créditos','Equipo desarrollador','title-extra');credits.onclick=showTeamCredits;
+ action(credits,'◇','Créditos','Equipo desarrollador','title-extra');credits.onclick=()=>showTeamCredits(false);
  extras.append(settings,controls,dev,credits);actions.append(extras);main.append(actions);
  const panel=document.createElement('section');panel.className='title-settings';panel.id='titleSettings';panel.hidden=true;panel.setAttribute('aria-labelledby','titleSettingsHeading');
  const panelHead=document.createElement('div');panelHead.className='title-settings-head';panelHead.innerHTML='<div><div class="eyebrow">PERSONALIZA TU EXPERIENCIA</div><h3 id="titleSettingsHeading">Configuración gráfica</h3></div>';
@@ -706,7 +709,7 @@ function titleScreen(){
  settings.onclick=()=>toggleSettings(panel.hidden);settings.setAttribute('aria-expanded','false');settings.setAttribute('aria-controls','titleSettings');closeSettings.onclick=()=>toggleSettings(false);
  panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();toggleSettings(false);}});
  main.append(panel);
- const version=document.createElement('footer');version.className='title-footer';foot.textContent='V1.0 · HISTORIA COMPLETA';const availability=document.createElement('span');availability.textContent='6 SALAS DISPONIBLES';version.append(foot,availability);main.append(version);
+ const version=document.createElement('footer');version.className='title-footer';foot.textContent='V1.0.1 BETA · HISTORIA COMPLETA';const availability=document.createElement('span');availability.textContent='6 SALAS DISPONIBLES';version.append(foot,availability);main.append(version);
  const hero=document.createElement('aside');hero.className='title-hero';hero.setAttribute('aria-label','Vista del exterior del museo en el juego');
  hero.innerHTML='<div class="hero-bottom"><div><span class="eyebrow">BARRANQUILLA, 2026 · CAPÍTULO I</span><h3>El regreso</h3><p>La memoria aún espera detrás de esas puertas.</p></div><div class="hero-collection" aria-label="Seis de seis salas disponibles"><span>ARCHIVO DE MEMORIA</span><div class="hero-fragments" aria-hidden="true"><i class="available">♣</i><i class="available">◈</i><i class="available">▣</i><i class="available">⚿</i><i class="available">♪</i><i class="available">▤</i></div><small>6 / 6 SALAS JUGABLES</small></div></div>';
  const layout=document.createElement('div');layout.className='title-layout';layout.append(main,hero);content.replaceChildren(layout);
@@ -783,12 +786,13 @@ function paintMuseumLogo(ctx,x,y,w,h){
 // Add the same mark to the existing lobby sign and HUD, retaining textual labels.
 const baseDrawObj072=drawObj;
 drawObj=function(o){baseDrawObj072(o);if(o.type==='sign'){const [u,v]=iso(o.x+.09,o.y+.26,39);g.save();g.translate(u,v);g.transform(1,.5,0,1,0,0);rect(-2,-1,20,7,'#d1bd96');paintMuseumLogo(g,0,0,17,3);g.restore();}};
-function showTeamCredits(){
+function showTeamCredits(fromEnding=false){
+ const fromGame=started;
  const names=['Ignacio Acuña','Angeles Castaño','María José Paternina','Karina de la Hoz','Liz Amador'];
  const roles=['Dirección y desarrollo','Diseño narrativo y contenidos','Investigación y guion','Dirección artística y diseño visual','Producción y pruebas de juego'];
  const cards=names.map((name,i)=>'<article class="team-card"><div class="team-sprite" style="--sprite-pos:'+i*25+'%" role="img" aria-label="Personaje pixel art de '+name+'"></div><h3>'+name+'</h3><p class="team-role">'+roles[i]+'</p></article>').join('');
- openModal('teamCredits','<div class="team-credits"><header class="team-heading"><div class="team-kicker">CRÉDITOS</div><img class="team-logo" src="assets/brand/museo-del-caribe.svg" width="560" height="96" alt="Museo del Caribe"><h2>El equipo detrás de la memoria</h2><p>Creadores y desarrolladores de esta historia</p></header><div class="team-grid">'+cards+'</div><footer class="team-footer"><p>Proyecto narrativo independiente inspirado en el patrimonio cultural del Caribe colombiano.</p><button id="close" class="primary team-back">← Volver al menú</button></footer></div>');
- $('modal').classList.add('team-modal');$('close').onclick=closeModal;$('close').focus();
+ openModal('teamCredits','<div class="team-credits"><header class="team-heading"><div class="team-kicker">CRÉDITOS</div><img class="team-logo" src="assets/brand/museo-del-caribe.svg" width="560" height="96" alt="Museo del Caribe"><h2>El equipo detrás de la memoria</h2><p>Creadores y desarrolladores de esta historia</p></header><div class="team-grid">'+cards+'</div><footer class="team-footer"><p>Proyecto narrativo independiente inspirado en el patrimonio cultural del Caribe colombiano.</p><button id="close" class="primary team-back">'+(fromEnding?'← Volver al desenlace':fromGame?'← Seguir explorando':'← Volver al menú')+'</button></footer></div>');
+ $('modal').classList.add('team-modal');$('close').onclick=()=>{closeModal();if(fromEnding){save(true);finalScreen();}else if(!fromGame){document.querySelector('.title-extras .title-extra:last-child')?.focus();}};$('close').focus();
 }
 const beforeTeamClose=closeModal;
 closeModal=function(){if(modalType==='teamCredits')$('modal').classList.remove('team-modal');beforeTeamClose();};
@@ -927,13 +931,13 @@ let rhythmInput=null;
 window.addEventListener('keydown',e=>{if(modalType==='expressionRhythm'&&drumKeys.includes(e.key.toLowerCase())){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)rhythmInput?.(drumKeys.indexOf(e.key.toLowerCase()));}},true);
 window.addEventListener('pagehide',stopRhythm);
 closeModal=function(){if(modalType==='expressionRhythm'){stopRhythm();rhythmInput=null;}chapterBase.closeModal();};
-function beginChapterMemory(){closeModal();remember=true;chapterMemoryStart=performance.now();recEnd=chapterMemoryStart+14000;toast(scene==='accion'?'Recuerdo · 2020':'Recuerdo · La fiesta y el silencio');}
+function beginChapterMemory(){closeModal();remember=true;chapterMemoryStart=performance.now();recEnd=chapterMemoryStart+14000;save(true);toast(scene==='accion'?'Recuerdo · 2020':'Recuerdo · La fiesta y el silencio');}
 function chapterDebrief(){
  if(scene==='accion')dialogue('Ramón Hernández','ramon',['Primero recortaron el personal. Después, las rondas de mantenimiento. En este recuerdo quedábamos tres para todo el edificio.','Un proyecto así necesita respaldo público sólido. Guarda el llavero; debemos seguir investigando.'],()=>{actionDebriefed=true;save(true);toast('Cuarta pista añadida · recoge el llavero');},[['¿Quién decidió cerrar?','No fue una sola firma. Fue la plata que no llegaba, año tras año.'],['¿Por qué se quedó usted?','Porque alguien tenía que cuidarlo. Esto también es mío.']]);
  else dialogue('Fabio Ojeda','fabio',['No se dañó de un día para otro. Fueron años sin inversión. Cada cosa que se apagaba, se quedaba apagada.','El tambor guarda la memoria de la fiesta. Llévalo al Archivo de Samuel.'],()=>{expressionDebriefed=true;save(true);toast('Quinta pista añadida · recoge el tambor');});
 }
 afterMemory=function(){if(!chapterLayouts[scene]){chapterBase.afterMemory();return;}if(!remember)return;remember=false;chapterDebrief();};
-function chapterFinish(){openModal('finish','<div class="eyebrow">Fin del prototipo · 5 de 6 salas</div><h2>La fiesta no se olvida</h2><p>Has recuperado cinco fragmentos. La última pieza te espera en la Sala Gabriel García Márquez, junto a los documentos de Marcela.</p><div class="slot filled">Tambor pequeño recuperado</div><button id="close" class="primary">Seguir explorando</button>');$('close').onclick=closeModal;save(true);}
+function chapterFinish(){openModal('finish','<div class="eyebrow">Fin de capítulo · 5 de 6 salas</div><h2>La fiesta no se olvida</h2><p>Has recuperado cinco fragmentos. La última pieza te espera en la Sala Gabriel García Márquez, junto a los documentos de Marcela.</p><div class="slot filled">Tambor pequeño recuperado</div><button id="close" class="primary">Seguir explorando</button>');$('close').onclick=closeModal;save(true);}
 interact=function(o=near){
  if(!o||dlg||modalType||remember)return;
  if(scene==='palabra'&&o.name==='Sala de la Acción'){if(tapeCollected)changeScene('accion');else toast('Recoge primero el casete.');return;}
@@ -1033,6 +1037,7 @@ goal=function(){
  if(scene==='gabo')return !gaboTalk?'Habla con Marcela.':!noteFound?'Examina los cuatro documentos con la linterna ('+docsSeen.length+'/4).':!gaboDebriefed?'Revisa la carpeta de Marcela.':!typewriterCollected?'Recoge la máquina de escribir.':'Regresa al vestíbulo para reunir los fragmentos.';
  if(scene==='reconstruccion')return !museumAwake?'Coloca los seis fragmentos en el pedestal.':!publicationDone?'Habla con Marcela.':endingDone?'Historia completada · explora el museo.':'Sal al parque y habla con Katia.';
  if(scene==='exterior'&&publicationDone)return endingDone?'Historia completada · explora el museo.':'Habla con Katia para concluir la investigación.';
+ if(scene==='lobby'&&!samuel)return 'Habla con Samuel en el vestíbulo.';
  if(scene==='lobby'&&typewriterCollected)return 'Accede a la reconstrucción desde el ascensor.';
  return finalBase.goal();
 };
@@ -1070,7 +1075,7 @@ function marcelaFolder(){
  openModal('gaboFolder','<div class="eyebrow">Documentos de Marcela</div><h2>Lo prometido no llegó</h2><blockquote>Lo prometido no llegó. Lo que se debe sigue creciendo.</blockquote>'+historySources+'<button id="gaboMemory" class="primary">Ver recuerdo · 2022</button> <button id="close" class="secondary">Volver</button>');
  $('gaboMemory').onclick=()=>beginFinalMemory(18000);$('close').onclick=closeModal;
 }
-function beginFinalMemory(ms){closeModal();finalLastTone=-1;remember=true;finalMemoryStart=performance.now();recEnd=finalMemoryStart+ms;toast(scene==='gabo'?'Recuerdo · Las promesas de 2022':'El museo despierta');sound(420,.35);}
+function beginFinalMemory(ms){closeModal();finalLastTone=-1;remember=true;finalMemoryStart=performance.now();recEnd=finalMemoryStart+ms;save(true);toast(scene==='gabo'?'Recuerdo · Las promesas de 2022':'El museo despierta');sound(420,.35);}
 function gaboDebrief(){
  dialogue('Marcela Pedraza','marcela',['Los documentos hablan de pasivos y anuncios de recuperación. Hay que comprobar qué se ejecutó y qué quedó pendiente.','Investigador: Entonces, ¿no hay un solo culpable?','En nuestra investigación aparecen muchos factores: un modelo costoso, presupuestos insuficientes, promesas que no se cumplieron y una ciudad que dejó de preguntar.','Recoge la máquina de escribir. El relato une todas las memorias.'],()=>{gaboDebriefed=true;save(true);toast('Sexta pista recuperada · expediente completo');});
 }
@@ -1095,7 +1100,7 @@ afterMemory=function(){
 };
 function finalScreen(){
  openModal('ending','<div class="end-page"><img src="assets/brand/museo-del-caribe-dark.svg" alt="Museo del Caribe" width="560" height="96"><div class="eyebrow">FIN · LA MEMORIA QUE SE APAGÓ</div><h2>¿Quién responde hoy por el Museo del Caribe?</h2><p>La memoria no se conserva sola. Una ciudad que recuerda puede volver a reclamar su patrimonio.</p><div class="end-stats">6 / 6 fragmentos · 6 / 6 pistas · Historia completada</div><p class="muted">Desenlace de la ficción situada en 2026. Consulta fuentes actualizadas para conocer el estado real del museo.</p><button id="endCredits" class="primary">Ver créditos</button> <button id="endExplore" class="secondary">Seguir explorando</button> <button id="endMenu" class="secondary">Volver al menú</button></div>');
- $('endCredits').onclick=()=>{closeModal();showTeamCredits();};$('endExplore').onclick=closeModal;$('endMenu').onclick=()=>{closeModal();save(true);location.reload();};
+ $('endCredits').onclick=()=>{closeModal();showTeamCredits(true);};$('endExplore').onclick=closeModal;$('endMenu').onclick=()=>{closeModal();save(true);location.reload();};
 }
 function katiaEnding(){
  if(endingDone){finalScreen();return;}
@@ -1106,7 +1111,7 @@ interact=function(o=near){
  if(scene==='expresion'&&o.name==='Sala García Márquez'){if(drumCollected)changeScene('gabo');else toast('Recoge primero el tambor.');return;}
  if(scene==='exterior'&&publicationDone&&o.name==='Katia'){katiaEnding();return;}
  if(scene==='exterior'&&typewriterCollected&&o.name==='Acceso lateral'){changeScene('reconstruccion');return;}
- if(scene==='lobby'&&typewriterCollected&&o.name==='Ascensor'){changeScene('reconstruccion');return;}
+ if(scene==='lobby'&&o.name==='Ascensor'){if(!samuel){toast('Habla primero con Samuel en el vestíbulo.');return;}if(typewriterCollected){changeScene('reconstruccion');return;}}
  if(!finalLayouts[scene]){finalBase.interact(o);return;}path=[];autoAction=null;
  if(scene==='gabo'){
   if(o.name==='Marcela'){
@@ -1184,6 +1189,38 @@ function drawMuseumMontage(){
 }
 
 const finalStyle=document.createElement('style');finalStyle.textContent='.doc-tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:10px 0}.doc-tabs .doc-selected{border:2px solid #e7c58e;background:#514637}.doc-paper{position:relative;min-height:230px;overflow:hidden;background:linear-gradient(130deg,#f0dfb9,#c6a77e);color:#43362c;border:3px double #8b704d;padding:18px 24px;box-shadow:inset 0 0 28px #a38762}.doc-paper h3{font:700 23px Georgia,serif;margin:8px 0}.modal .doc-paper p{color:#544438;font:16px/1.4 Georgia,serif;margin:5px 0}.doc-paper.dark-doc{background:#222735;color:#a9a9a9}.modal .doc-paper.dark-doc p,.doc-paper.dark-doc h3,.doc-paper.dark-doc .doc-label,.doc-paper.dark-doc .doc-stamp{color:#303643}.doc-label,.doc-stamp{font-size:10px;letter-spacing:.12em;color:#8b6745}.doc-stamp{margin-top:18px}.doc-paper aside{font-size:12px;margin-top:8px}.hidden-note{background:#fff0b9;padding:9px;margin:8px 0;border:1px solid #bca16f;font:italic 17px Georgia,serif;transform:rotate(-1deg)}.doc-tools{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.modal .logrow a,.modal details a{color:#f1ce8e}.modal details{margin:10px 0}.altar-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.altar-slot{display:flex;flex-direction:column;align-items:center;gap:5px;min-height:80px;text-align:center}.altar-slot b{font-size:24px;color:#e5c38a}.altar-slot small{font-size:10px;color:#d1c7b4}.altar-slot.placed{background:#4a674f;border-color:#a2bf8a;opacity:1;cursor:default}#altarMap svg{width:100%;max-height:210px}.end-page{text-align:center;background:radial-gradient(ellipse at top,#58472e,#202236 67%);padding:20px 10px}.end-page img{width:min(400px,85%);height:auto;margin:5px auto 28px}.end-page h2{font:500 clamp(28px,4vw,44px)/1.1 Georgia,serif!important;color:#f2d9aa;margin:18px auto!important;max-width:590px}.end-stats{padding:12px;border:1px solid #bda36c;color:#e8c78a;margin:16px 0}.end-page button{margin:5px}.primary:disabled{opacity:.45;cursor:default}@media(max-width:560px){.altar-slots{grid-template-columns:repeat(2,1fr)}.doc-paper{padding:14px}.doc-tabs button{font-size:10px}}';document.head.append(finalStyle);
+
+
+// V1.0.1 Beta — recovery checkpoints and consistent navigation.
+// The schema stays at 1: old saves remain readable. A pending memory is restarted,
+// not resumed at an arbitrary frame; no executable dialogue callbacks are serialized.
+function validPendingMemory(room,current){
+ if(room!==current)return false;
+ const flags={nature:completed&&!collected,gente:peopleRestored&&!peopleMemorySeen,palabra:wordRestored&&!wordDebriefed,accion:actionRestored&&!actionDebriefed,expresion:rhythmFixed&&!expressionDebriefed,gabo:noteFound&&!gaboDebriefed,reconstruccion:finalPlaced.length===6};
+ return !!flags[room];
+}
+function resumePendingMemory(){
+ if(!validPendingMemory(pendingMemory,scene)){pendingMemory='';return;}
+ const room=pendingMemory;
+ if(room==='accion'||room==='expresion'){beginChapterMemory();return;}
+ if(room==='gabo'||room==='reconstruccion'){beginFinalMemory(room==='gabo'?18000:30000);return;}
+ closeModal();remember=true;const t=performance.now();if(room==='palabra')wordMemoryStart=t;recEnd=t+(room==='palabra'?18000:20000);toast('Recuerdo recuperado · continúa la investigación');save(true);
+}
+const betaPlace=place;
+place=function(id){const count=solved.size;betaPlace(id);if(solved.size>count)save(true);};
+const betaAfterMemory=afterMemory;
+afterMemory=function(){if(!remember)return;pendingMemory=scene;betaAfterMemory();if(!dlg&&!remember)pendingMemory='';save(true);};
+// Repair old premature-elevator saves without deleting their solved pieces.
+const betaRestore=restore;
+restore=function(s){
+ if(s.scene!=='exterior'&&s.scene!=='lobby'&&!s.samuel)s={...s,scene:'lobby',player:{x:8,y:8,dir:0},pendingMemory:''};
+ betaRestore(s);
+};
+// Escape from ending credits goes back to the ending, like the visible button.
+let endingCreditsOpen=false;
+const betaCredits=showTeamCredits;
+showTeamCredits=function(fromEnding=false){endingCreditsOpen=fromEnding===true;betaCredits(endingCreditsOpen);};
+window.addEventListener('keydown',e=>{if(modalType==='teamCredits'&&endingCreditsOpen&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();endingCreditsOpen=false;closeModal();save(true);finalScreen();}},true);
 
 clearState();updateHUD();titleScreen();document.head.append(brandStyle);
 })();

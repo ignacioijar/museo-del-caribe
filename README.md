@@ -4,9 +4,9 @@
 
 # Museo del Caribe — La memoria que se apagó
 
-**V1.0 BETA · Videojuego narrativo independiente**
+**V1.0.1 BETA · Videojuego narrativo independiente**
 
-![Versión](https://img.shields.io/badge/versión-V1.0_Beta-b28b55)
+![Versión](https://img.shields.io/badge/versión-V1.0.1_Beta-b28b55)
 ![Historia](https://img.shields.io/badge/historia-completa-477f66)
 ![Plataforma](https://img.shields.io/badge/plataforma-Web-344e67)
 
@@ -14,7 +14,7 @@
 
 > La memoria no se conserva sola. Una ciudad que recuerda puede volver a reclamar su patrimonio.
 
-**[Jugar V1.0 Beta en el navegador](https://ignacioijar.github.io/museo-del-caribe/)**
+**[Jugar V1.0.1 Beta en el navegador](https://ignacioijar.github.io/museo-del-caribe/)**
 
 ## Acerca del juego
 
@@ -24,7 +24,7 @@ En una Barranquilla recreada en 2026, un investigador entra al Museo del Caribe 
 
 El proyecto propone una reflexión sobre el patrimonio cultural, su sostenibilidad y el papel de la ciudadanía en su conservación. Es una obra narrativa independiente y no oficial; no representa al Museo del Caribe ni a sus administradores.
 
-## Estado del desarrollo — V1.0 Beta
+## Estado del desarrollo — V1.0.1 Beta
 
 La etapa de prototipo narrativo ha concluido. La primera versión completa de la historia está implementada y el proyecto entra en **fase beta**, orientada a pruebas de juego, correcciones, calidad audiovisual y verificación de contenidos.
 
@@ -37,11 +37,22 @@ La etapa de prototipo narrativo ha concluido. La primera versión completa de la
 | Menú principal, identidad visual y créditos | Implementados |
 | Guardado local y continuación de partida | Implementados |
 | Pruebas de sintaxis y progresión en entorno simulado | Realizadas |
-| Despliegue de V1.0 en GitHub Pages | Completado |
+| Publicación web | V1.0.1 Beta · seguimiento en GitHub Actions |
 | Validación integral en navegadores y dispositivos | Pendiente de completar |
 | Pulido audiovisual y verificación documental | En fase beta |
 
 La historia principal está completa en esta versión; la beta no implica que todos los recursos artísticos, datos históricos y funcionalidades hayan alcanzado su acabado definitivo.
+
+## V1.0.1 Beta — estabilización
+
+- Ascensor condicionado a la conversación con Samuel.
+- Guardado inmediato de cada ficha del mapa ambiental.
+- Recuperación de guardados antiguos afectados por el acceso prematuro.
+- Reinicio del recuerdo pendiente al continuar una partida interrumpida.
+- Créditos finales con regreso al desenlace.
+- Identificación coherente de la beta.
+
+V1.0.1 Beta: actualización de estabilidad autorizada. Las pruebas automatizadas de navegador se registran en [GitHub Actions](https://github.com/ignacioijar/museo-del-caribe/actions/runs/48072246313); los perfiles móviles emulados no sustituyen las pruebas en dispositivos físicos.
 
 ## El recorrido
 
@@ -152,4 +163,4 @@ Usar [Issues del repositorio](https://github.com/ignacioijar/museo-del-caribe/is
 
 ---
 
-**Museo del Caribe — La memoria que se apagó · V1.0 Beta**
+**Museo del Caribe — La memoria que se apagó · V1.0.1 Beta**
