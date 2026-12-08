@@ -5,6 +5,7 @@ on:
       - develop/v1.0.1-beta
       - develop/v1.1-beta
       - develop/v1.1.1-beta
+      - develop/v1.1.2-beta
 permissions:
   contents: read
 jobs:

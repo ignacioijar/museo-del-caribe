@@ -25,7 +25,7 @@ const key='museo.story.v1';
 const click=async s=>{await page.locator(s).click();};
 const state=async()=>page.evaluate(()=>({scene,remember,modalType,started,dialog:!!dlg,fragments:document.getElementById('progress').textContent}));
 const stored=async()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)||'null'),key);
-async function boot(){await page.goto(base);await page.locator('#intro.title-screen').waitFor();assert.equal(await page.evaluate(()=>window.MuseoRelease.version),'1.1.1-beta');}
+async function boot(){await page.goto(base);await page.locator('#intro.title-screen').waitFor();assert.equal(await page.evaluate(()=>window.MuseoRelease.version),'1.1.2-beta');}
 async function reload(){await page.reload();await page.locator('#intro.title-screen').waitFor();}
 async function drain(){for(let i=0;i<40;i++){if(!(await state()).dialog)return;if(await page.locator('#choices button').first().isVisible())await page.locator('#choices button').first().click();else await click('#next');}throw Error('Dialogue loop');}
 async function use(name){await page.evaluate(n=>{const o=layouts[scene].find(v=>v.name===n);if(!o)throw Error('Missing object: '+n);interact(o);},name);await drain();}
@@ -56,7 +56,7 @@ async function sizeCheck(){
 }
 try{
  await boot();await sizeCheck();
- assert.match(await page.locator('.title-footer').innerText(),/V1\.1\.1 BETA/);
+ assert.match(await page.locator('.title-footer').innerText(),/V1\.1\.2 BETA/);
  assert.equal(await page.locator('.title-actions button').count(),6);
  await click('.title-extras .title-extra:last-child');assert.equal(await page.locator('.team-card').count(),5);
  await sizeCheck();await click('#close');
