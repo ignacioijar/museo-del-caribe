@@ -178,7 +178,7 @@ function picker(parent){
 apply(choice);
 const intro=document.querySelector('.intro-content'), start=document.getElementById('start');
 const section=picker(intro);intro.insertBefore(section,start);
-const small=intro.querySelector('small');if(small)small.textContent='V1.1 BETA · AVENTURA ISOMÉTRICA · PACKS VISUALES';
+const small=intro.querySelector('small');if(small)small.textContent='V1.1.1 BETA · AVENTURA ISOMÉTRICA · PACKS VISUALES';
 pause=function(){basePause();const m=document.getElementById('modal'), pick=picker(m);m.insertBefore(pick,document.getElementById('close'));};
 window.MuseoVisualPacks={list:()=>Object.keys(packs),get:()=>({...choice}),set:(next)=>apply(next),version:'0.4.2'};
 })();
