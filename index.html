@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Museo del Caribe — La memoria que se apagó</title><link rel="stylesheet" href="src/style.css"></head><body><main id="game"><canvas id="world" width="640" height="360" aria-label="Museo isométrico explorable"></canvas><div id="hud"><div class="top"><div class="panel"><div class="eyebrow">Museo del Caribe · 2026</div><div class="brand" id="roomTitle">Vestíbulo</div><div class="muted" id="progress">Fragmentos 0 / 6</div></div><div class="panel" id="objective"><b>OBJETIVO ACTUAL</b><br><span id="goal">Habla con Katia.</span></div></div><div class="bottom"><div><div class="panel controls"><kbd>W A S D</kbd> / flechas · mover<br><kbd>E</kbd> interactuar · <kbd>F</kbd> linterna<br>Clic en el suelo para caminar</div><div class="touch"><span></span><button data-move="up">↑</button><span></span><button data-move="left">←</button><button data-move="down">↓</button><button data-move="right">→</button></div></div><button id="action">E · Interactuar</button><div class="tools"><button id="flash">F · Luz</button><button id="archive">I · Archivo</button><button id="case">Tab · Expediente</button><button id="pause">☰</button></div></div></div><div id="toast" class="toast"></div><div id="dialog" class="panel dialog" hidden><canvas class="portrait" id="portrait" width="48" height="48"></canvas><div><h3 id="speaker"></h3><p id="speech"></p><div id="choices"></div><button id="next" class="primary">Continuar ›</button></div></div><div class="overlay" id="overlay"><section class="modal" id="modal"></section></div><div class="intro" id="intro"><div class="intro-content"><div class="eyebrow">Barranquilla · Una aventura de memoria</div><h1>Museo<br>del Caribe</h1><h2>La memoria que se apagó</h2><p>Seis años después del cierre, un investigador vuelve al museo. Entre objetos olvidados y recuerdos, comienza la búsqueda de lo que la ciudad perdió.</p><button id="start" class="primary">▶ Comenzar investigación</button><small>PROTOTIPO 0.6 · AVENTURA ISOMÉTRICA · UNA SALA JUGABLE</small></div></div></main>
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Museo del Caribe — La memoria que se apagó</title><link rel="stylesheet" href="src/style.css"></head><body><main id="game"><canvas id="world" width="640" height="360" aria-label="Museo isométrico explorable"></canvas><div id="hud"><div class="top"><div class="panel"><div class="eyebrow">Museo del Caribe · 2026</div><div class="brand" id="roomTitle">Vestíbulo</div><div class="muted" id="progress">Fragmentos 0 / 6</div></div><div class="panel" id="objective"><b>OBJETIVO ACTUAL</b><br><span id="goal">Habla con Katia.</span></div></div><div class="bottom"><div><div class="panel controls"><kbd>W A S D</kbd> / flechas · mover<br><kbd>E</kbd> interactuar · <kbd>F</kbd> linterna<br>Clic en el suelo para caminar</div><div class="touch"><span></span><button data-move="up">↑</button><span></span><button data-move="left">←</button><button data-move="down">↓</button><button data-move="right">→</button></div></div><button id="action">E · Interactuar</button><div class="tools"><button id="flash">F · Luz</button><button id="archive">I · Archivo</button><button id="case">Tab · Expediente</button><button id="pause">☰</button></div></div></div><div id="toast" class="toast"></div><div id="dialog" class="panel dialog" hidden><canvas class="portrait" id="portrait" width="48" height="48"></canvas><div><h3 id="speaker"></h3><p id="speech"></p><div id="choices"></div><button id="next" class="primary">Continuar ›</button></div></div><div class="overlay" id="overlay"><section class="modal" id="modal"></section></div><div class="intro" id="intro"><div class="intro-content"><div class="eyebrow">Barranquilla · Una aventura de memoria</div><h1>Museo<br>del Caribe</h1><h2>La memoria que se apagó</h2><p>Seis años después del cierre, un investigador vuelve al museo. Entre objetos olvidados y recuerdos, comienza la búsqueda de lo que la ciudad perdió.</p><button id="start" class="primary">▶ Comenzar investigación</button><small>PROTOTIPO 0.7 · AVENTURA ISOMÉTRICA · UNA SALA JUGABLE</small></div></div></main>
 <script src="src/game.js"></script><script src="assets/sprites/concept-pixels.js?v=042"></script><script src="src/visual-packs.js?v=042"></script><script>
 
 /* v0.5 — Acto I, save slots and camera. Extension of the stable 0.4.2 engine. */
@@ -6,6 +6,7 @@
 'use strict';
 const original={draw,goal,updateHUD,interact,changeScene,blocked,pointer,pause,advance};
 const SAVE='museo.story.v1', CAM='museo.camera.v1';
+let wordTalk=false,wordRestored=false,wordDebriefed=false,tapeCollected=false,wordOrder=[2,0,3,1],wordErrors=0,wordMemoryStart=0;
 let peopleTalk=false,peopleRestored=false,maskCollected=false,peopleOrder=[],peopleErrors=0,peopleMemorySeen=false;
 let testing=false,entered=false,saveTime=0,saveHash='',zoom=1,follow=true,actual=1,tx=0,ty=0;
 try{const pref=JSON.parse(localStorage.getItem(CAM)||'null');if(pref){zoom=[1,1.25,1.5].includes(pref.zoom)?pref.zoom:1;follow=pref.follow!==false;}}catch(e){}
@@ -13,15 +14,16 @@ function cameraPreference(){try{localStorage.setItem(CAM,JSON.stringify({zoom,fo
 function readSave(){
  try{
   const s=JSON.parse(localStorage.getItem(SAVE)||'null');
-  if(!s||s.version!==1||!['exterior','lobby','nature','gente'].includes(s.scene)||!s.player||!Number.isInteger(s.player.x)||!Number.isInteger(s.player.y)||s.player.x<0||s.player.x>=N||s.player.y<0||s.player.y>=N||!Array.isArray(s.solved))return null;
+  if(!s||s.version!==1||!['exterior','lobby','nature','gente','palabra'].includes(s.scene)||!s.player||!Number.isInteger(s.player.x)||!Number.isInteger(s.player.y)||s.player.x<0||s.player.x>=N||s.player.y<0||s.player.y>=N||!Array.isArray(s.solved))return null;
   if(s.scene!=='exterior'&&(!s.entered||!s.katia||!s.ramon))return null;
-  if(['nature','gente'].includes(s.scene)&&!s.samuel)return null;
-  if(s.scene==='gente'&&!s.collected)return null;
+  if(['nature','gente','palabra'].includes(s.scene)&&!s.samuel)return null;
+  if(['gente','palabra'].includes(s.scene)&&!s.collected)return null;
+  if(s.scene==='palabra'&&!s.maskCollected)return null;
   return s;
  }catch(e){return null;}
 }
 function snapshot(){
- return {version:1,scene,player:{x:Math.round(p.x),y:Math.round(p.y),dir:p.dir||0},flash,katia,samuel,ramon,entered,natureTalk,completed,collected,solved:[...solved],peopleTalk,peopleRestored,maskCollected,peopleOrder,peopleMemorySeen,time:Date.now()};
+ return {version:1,scene,player:{x:Math.round(p.x),y:Math.round(p.y),dir:p.dir||0},flash,katia,samuel,ramon,entered,natureTalk,completed,collected,solved:[...solved],peopleTalk,peopleRestored,maskCollected,peopleOrder,peopleMemorySeen,wordTalk,wordRestored,wordDebriefed,tapeCollected,wordOrder,time:Date.now()};
 }
 function save(force=false){
  if(!started||testing||dlg||remember||(!force&&(modalType||path.length)))return false;
@@ -34,11 +36,14 @@ function restore(s){
  solved=new Set(s.solved.filter(id=>pieces.some(q=>q.id===id)));
  completed=!!s.completed&&solved.size===6;collected=!!s.collected&&completed;
  peopleTalk=!!s.peopleTalk&&collected;peopleRestored=!!s.peopleRestored&&peopleTalk;maskCollected=!!s.maskCollected&&peopleRestored;peopleMemorySeen=!!s.peopleMemorySeen&&peopleRestored;peopleOrder=Array.isArray(s.peopleOrder)&&s.peopleOrder.length===5&&new Set(s.peopleOrder).size===5&&s.peopleOrder.every(n=>Number.isInteger(n)&&n>=0&&n<5)?s.peopleOrder.slice():[3,0,4,1,2];if(peopleRestored)peopleOrder=[0,1,2,3,4];peopleErrors=0;
+ wordTalk=!!s.wordTalk&&maskCollected;wordRestored=!!s.wordRestored&&wordTalk;wordDebriefed=!!s.wordDebriefed&&wordRestored;tapeCollected=!!s.tapeCollected&&wordDebriefed;wordOrder=Array.isArray(s.wordOrder)&&s.wordOrder.length===4&&new Set(s.wordOrder).size===4&&s.wordOrder.every(n=>Number.isInteger(n)&&n>=0&&n<4)?s.wordOrder.slice():[2,0,3,1];if(wordRestored)wordOrder=[0,1,2,3];wordErrors=0;wordMemoryStart=0;
+ if(s.scene==='palabra'&&!maskCollected)s={...s,scene:collected?'gente':'nature',player:{x:7,y:10}};
  if(s.scene==='gente'&&!collected)s={...s,scene:'nature',player:{x:8,y:10}};
  scene=s.scene;p={...s.player};if(!walkable(p.x,p.y))p=scene==='exterior'?{x:9,y:9,dir:0}:scene==='lobby'?{x:5,y:8,dir:0}:{x:8,y:10,dir:0};
  path=[];autoAction=null;hover=null;near=null;selected=null;errors=0;remember=false;recEnd=0;dlg=null;keys.clear();$('dialog').hidden=true;closeModal();snapCamera();
 }
 function clearState(){
+ wordTalk=wordRestored=wordDebriefed=tapeCollected=false;wordOrder=[2,0,3,1];wordErrors=0;wordMemoryStart=0;
  peopleTalk=peopleRestored=maskCollected=peopleMemorySeen=false;peopleOrder=[3,0,4,1,2];peopleErrors=0;
  entered=false;katia=false;samuel=false;ramon=false;natureTalk=false;completed=false;collected=false;flash=true;remember=false;recEnd=0;solved=new Set();selected=null;errors=0;dlg=null;keys.clear();path=[];autoAction=null;hover=null;near=null;scene='exterior';p={x:9,y:9,dir:0};$('dialog').hidden=true;closeModal();snapCamera();
 }
@@ -282,7 +287,7 @@ draw=function(){
  const targetY=clamp(H/2-(follow?py:H/2)*actual,H-H*actual,0);
  tx+=(targetX-tx)*.12;ty+=(targetY-ty)*.12;
  g.save();g.setTransform(1,0,0,1,0,0);rect(0,0,W,H,'#171c2b');g.setTransform(actual,0,0,actual,tx,ty);g.imageSmoothingEnabled=false;
- if(scene==='exterior')exterior();else if(scene==='gente')drawPeople();else original.draw();
+ if(scene==='exterior')exterior();else if(scene==='gente')drawPeople();else if(scene==='palabra')drawWord();else original.draw();
  g.restore();
 };
 pointer=function(e){
@@ -298,6 +303,7 @@ c.onpointerdown=e=>{
   if(o){approach(o);return;}
  }
  if(scene==='gente'&&started&&!dlg&&!modalType&&!remember){const q=pointer(e),o=peopleLayout.filter(o=>o.name).sort((a,b)=>b.x+b.y-a.x-a.y).find(o=>{const [x,y]=iso(o.x+.5,o.y+.5);return Math.abs(q.x-x)<17&&q.y>=y- (['testimony','mirror','door'].includes(o.type)?52:o.type==='npc'?45:o.type==='mask'?42:23)&&q.y<=y+7;});if(o){approach(o);return;}}
+ if(scene==='palabra'&&started&&!dlg&&!modalType&&!remember){const q=pointer(e),o=wordLayout.filter(o=>o.name).sort((a,b)=>b.x+b.y-a.x-a.y).find(o=>{const [x,y]=iso(o.x+.5,o.y+.5);return Math.abs(q.x-x)<19&&q.y>=y-(['weave','door','npc'].includes(o.type)?55:35)&&q.y<=y+8;});if(o){approach(o);return;}}
  oldClick(e);
 };
 function addButton(parent,label,fn,primary=false){
@@ -316,7 +322,7 @@ function startGame(mode,s){
  testing=mode==='test';
  if(s)restore(s);else clearState();
  if(testing){
-  katia=ramon=entered=true;samuel=mode==='test'&&['nature','gente'].includes(scene);
+  katia=ramon=entered=true;samuel=mode==='test'&&['nature','gente','palabra'].includes(scene);
  }
  started=true;$('intro').hidden=true;sound(260,.2);updateHUD();
  if(mode==='new'){
@@ -332,9 +338,9 @@ const menu=document.createElement('div');menu.className='new-menu';
 const resume=addButton(menu,'Continuar partida',()=>{const s=readSave();if(s)startGame('continue',s);else toast('No hay una partida guardada.');},true);resume.disabled=!readSave();
 const setting=addButton(menu,'Configuración gráfica',()=>{const picker=intro.querySelector('.visual-picker');picker.hidden=!picker.hidden;setting.setAttribute('aria-expanded',String(!picker.hidden));});setting.setAttribute('aria-expanded','true');
 addButton(menu,'Controles',()=>{openModal('controls','<h2>Controles</h2><p>WASD / flechas: caminar. Clic: ir a un punto o hablar. E: interactuar. F: luz. I: Archivo. Tab: Expediente. Esc: pausa. Usa + y − para el zoom.</p><button class="primary" id="close">Cerrar</button>');$('close').onclick=closeModal;});
-addButton(menu,'Modo desarrollador',()=>{openModal('dev','<h2>Prueba de escenas</h2><p>Esta sesión no modifica tu partida guardada.</p><div id="devOptions"></div><button class="secondary" id="close">Volver</button>');const dest=$('devOptions');for(const [name,room] of [['Exterior','exterior'],['Vestíbulo','lobby'],['Naturaleza','nature'],['Gente','gente']])addButton(dest,name,()=>{const s={version:1,scene:room,player:room==='exterior'?{x:9,y:9}:room==='lobby'?{x:8,y:8}:{x:8,y:10},katia:room!=='exterior',ramon:room!=='exterior',entered:room!=='exterior',samuel:['nature','gente'].includes(room),flash:true,solved:room==='gente'?pieces.map(q=>q.id):[],natureTalk:room==='gente',completed:room==='gente',collected:room==='gente'};startGame('test',s);});$('close').onclick=closeModal;});
+addButton(menu,'Modo desarrollador',()=>{openModal('dev','<h2>Prueba de escenas</h2><p>Esta sesión no modifica tu partida guardada.</p><div id="devOptions"></div><button class="secondary" id="close">Volver</button>');const dest=$('devOptions');for(const [name,room] of [['Exterior','exterior'],['Vestíbulo','lobby'],['Naturaleza','nature'],['Gente','gente'],['Palabra','palabra']])addButton(dest,name,()=>{const s={version:1,scene:room,player:room==='exterior'?{x:9,y:9}:room==='lobby'?{x:8,y:8}:{x:8,y:10},katia:room!=='exterior',ramon:room!=='exterior',entered:room!=='exterior',samuel:['nature','gente','palabra'].includes(room),flash:true,solved:['gente','palabra'].includes(room)?pieces.map(q=>q.id):[],natureTalk:['gente','palabra'].includes(room),completed:['gente','palabra'].includes(room),collected:['gente','palabra'].includes(room),peopleTalk:room==='palabra',peopleRestored:room==='palabra',peopleMemorySeen:room==='palabra',maskCollected:room==='palabra',peopleOrder:[0,1,2,3,4]};startGame('test',s);});$('close').onclick=closeModal;});
 addButton(menu,'Créditos',()=>{openModal('credits','<h2>Créditos</h2><p>Museo del Caribe: la memoria que se apagó.</p><p>Prototipo narrativo independiente. Escenarios y personajes recreados para la ficción. Datos históricos y financieros pendientes de verificación.</p><button class="primary" id="close">Volver</button>');$('close').onclick=closeModal;});
-intro.insertBefore(menu,small);cameraControls(intro);small.textContent='PROTOTIPO 0.6 · SALA DE LA GENTE · DOS SALAS JUGABLES';
+intro.insertBefore(menu,small);cameraControls(intro);small.textContent='PROTOTIPO 0.7 · SALA DE LA PALABRA · TRES SALAS JUGABLES';
 const tools=document.querySelector('.tools'), saveLabel=document.createElement('span');saveLabel.id='saveState';saveLabel.className='muted';tools.append(saveLabel);
 pause=function(){
  original.pause();
@@ -356,7 +362,7 @@ window.addEventListener('pagehide',()=>save());
 setInterval(()=>{if(Date.now()-saveTime>1800){saveTime=Date.now();save();}},900);
 const css=document.createElement('style');css.textContent='.new-menu{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.new-menu .primary,.new-menu .secondary{margin:0;padding:8px 12px}.new-menu button:disabled{opacity:.42;cursor:default}.camera-options{display:flex;flex-wrap:wrap;gap:12px;color:#d7c7b4;font-size:12px;margin:9px 0}.camera-options label{display:flex;align-items:center;gap:4px}.camera-options select{background:#272b40;color:#f5e6ce;border:1px solid #9e8b70;padding:3px}#saveState{align-self:center}.intro:has(~.overlay.on){pointer-events:none}.overlay.on{z-index:30}.intro-content{padding-bottom:12px}.visual-picker[hidden]{display:none}.intro{align-items:safe center}.intro .primary{margin-top:7px}#devOptions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}@media(max-height:720px){.intro{align-items:flex-start}.intro h1{font-size:clamp(28px,5vw,48px)}.intro small{margin-top:8px}}';
 document.head.append(css);
-window.MuseoRelease={version:'0.6',saveStatus:()=>({testing,hasSave:!!readSave()}),camera:()=>({zoom,follow})};
+window.MuseoRelease={version:'0.7',saveStatus:()=>({testing,hasSave:!!readSave()}),camera:()=>({zoom,follow})};
 
 // v0.6 — Sala de la Gente. Original illustration cards and scene-specific exhibits.
 const peopleLayout=[
@@ -520,6 +526,124 @@ function drawPeople(){
  if(near&&!dlg&&!modalType&&!remember){const [u,v]=iso(near.x+.5,near.y+.5,near.type==='npc'?52:near.type==='door'?58:50);g.font='bold 10px monospace';const w=g.measureText(near.name).width+12;rect(u-w/2,v-7,w,13,'#202333ee');worldText(near.name,u,v+3);}
 }
 const peopleCss=document.createElement('style');peopleCss.textContent='.timeline-cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0}.time-card{border:1px solid #87775c;padding:7px;background:#303346;display:flex;flex-direction:column;gap:6px;cursor:grab}.time-card svg{display:block;width:100%;height:auto}.time-card strong{font-size:12px;color:#f0d7a6}.time-card small{font-size:11px;line-height:1.35;color:#d2c6b2;flex:1}.time-arrows{display:flex;gap:4px}.time-arrows button{flex:1;background:#222638;border:1px solid #85765a;padding:5px}.time-arrows button:disabled{opacity:.25}.time-hint{outline:2px solid #f1d08c}@media(max-width:650px){.timeline-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}';document.head.append(peopleCss);
+
+
+// v0.7 — Sala de la Palabra: four voice fragments, oral memory and fading headlines.
+// Original fictional story, no third-party recordings or music.
+const wordLayout=[
+ {x:2,y:1,type:'weave',name:'Mitos y leyendas',pattern:0},
+ {x:5,y:1,type:'weave',name:'Décimas y versos',pattern:1},
+ {x:8,y:1,type:'weave',name:'Cuentos de los abuelos',pattern:2},
+ {x:1,y:4,type:'weave',name:'Poesía del Caribe',pattern:3},
+ {x:1,y:7,type:'books',name:'Literatura del Caribe'},
+ {x:4,y:5,type:'recorder',name:'Grabadora dañada'},
+ {x:6,y:3,type:'npc',name:'Samuel',style:'samuel'},
+ {x:8,y:5,type:'listen',name:'Estación de escucha'},
+ {x:9,y:8,type:'tape',name:'Casete'},
+ {x:1,y:10,type:'door',name:'Sala de la Gente'},
+ {x:10,y:2,type:'door',name:'Sala de la Acción'},
+ {x:10,y:10,type:'plant'}
+];
+layouts.palabra=wordLayout;
+const wordBase={goal,updateHUD,blocked,interact,changeScene,archive,expediente,afterMemory,closeModal};
+blocked=function(x,y){if(scene==='palabra'&&wordLayout.some(o=>['weave','recorder','books','listen'].includes(o.type)&&o.x+1===x&&o.y===y))return true;return wordBase.blocked(x,y);};
+goal=function(){if(scene!=='palabra')return wordBase.goal();return !wordTalk?'Habla con Samuel.':!wordRestored?'Reconstruye los cuatro fragmentos de audio.':!wordDebriefed?'Habla con Samuel sobre las voces de la ciudad.':!tapeCollected?'Recoge el casete.':'Ve hacia la Sala de la Acción.';};
+updateHUD=function(){wordBase.updateHUD();if(scene==='palabra')$('roomTitle').textContent='Piso 3 · Sala de la Palabra';$('progress').textContent='Fragmentos '+(Number(collected)+Number(maskCollected)+Number(tapeCollected))+' / 6';};
+changeScene=function(s){stopVoices();if(s!=='palabra'){wordBase.changeScene(s);return;}if(!maskCollected){toast('Recupera primero la máscara artesanal.');return;}scene='palabra';p={x:7,y:10,dir:0};path=[];autoAction=null;near=null;hover=null;selected=null;keys.clear();snapCamera();updateHUD();sound(220,.2);toast('Piso 3 · Sala de la Palabra');save(true);};
+const oralStory=[
+ 'Una tarde, junto al río, una niña encontró una caracola entre las piedras.',
+ 'La llevó a su abuelo y le preguntó por qué sonaba como el mar.',
+ 'El abuelo le contó que el río guarda las voces de quienes viajan y regresan.',
+ 'Desde entonces, la niña contó aquella historia a otros, para que ninguna voz se perdiera.'
+];
+const cityVoices=['¿El Museo del Caribe? ¿Todavía está cerrado?','Qué tristeza. Uno llevaba a los niños.','Ni me había enterado.'];
+let voiceToken=0,voiceTimer=0;
+function stopVoices(){voiceToken++;clearTimeout(voiceTimer);try{window.speechSynthesis?.cancel();}catch(e){}}
+function speakLines(lines,caption,done){
+ stopVoices();const token=voiceToken;let index=0;
+ function next(){if(token!==voiceToken)return;if(index>=lines.length){if(done)done();return;}const item=lines[index++];if(caption)caption(item,index);
+  let moved=false;const advance=()=>{if(moved||token!==voiceToken)return;moved=true;clearTimeout(voiceTimer);voiceTimer=setTimeout(next,350);};
+  try{if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)throw Error('No speech');const u=new SpeechSynthesisUtterance(item);u.lang='es-CO';u.rate=.88;u.pitch=index%2?.95:1.08;
+   const voices=window.speechSynthesis.getVoices();const voice=voices.find(v=>v.lang.toLowerCase()==='es-co')||voices.find(v=>v.lang.toLowerCase().startsWith('es'));if(voice)u.voice=voice;
+   u.onend=advance;u.onerror=advance;window.speechSynthesis.speak(u);voiceTimer=setTimeout(advance,Math.max(3500,item.length*90));
+  }catch(e){voiceTimer=setTimeout(advance,Math.max(1800,item.length*45));}
+ }
+ next();
+}
+closeModal=function(){if(modalType==='wordPuzzle'||modalType==='wordListen')stopVoices();wordBase.closeModal();};
+function tapeNoise(){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume?.().catch(()=>{});const len=Math.floor(audio.sampleRate*.36),b=audio.createBuffer(1,len,audio.sampleRate),data=b.getChannelData(0);for(let i=0;i<len;i++)data[i]=(Math.random()*2-1)*.09*(1-i/len);const src=audio.createBufferSource(),gain=audio.createGain();gain.gain.value=.38;src.buffer=b;src.connect(gain);gain.connect(audio.destination);src.start();}catch(e){}}
+function wordPuzzle(){
+ openModal('wordPuzzle','<div class="eyebrow">Sala de la Palabra · Restauración 03</div><h2>La cinta está dañada</h2><p>Escucha los cuatro fragmentos y ordénalos para reconstruir el relato. También puedes leer sus transcripciones. Usa las flechas o arrastra las tarjetas.</p><div id="wordCards" class="word-cards"></div><p id="wordFeedback" class="feedback" aria-live="polite">La secuencia está incompleta.</p><button id="wordVerify" class="primary">Reconstruir grabación</button> <button id="wordClose" class="secondary">Volver a la sala</button><p class="muted">Relato original para el videojuego. Voz sintetizada; la disponibilidad depende del navegador.</p>');
+ function moveCard(a,b){if(a===b||a<0||b<0||a>=4||b>=4)return;wordOrder.splice(b,0,wordOrder.splice(a,1)[0]);render();save(true);}
+ function render(){
+  $('wordCards').innerHTML=wordOrder.map((id,pos)=>'<article draggable="true" class="word-card" data-pos="'+pos+'"><div class="eyebrow">Fragmento '+(pos+1)+' / 4</div><div class="wave-bars" aria-hidden="true">'+Array.from({length:23},(_,i)=>'<i style="height:'+(5+Math.round(noise(id,i,14)*25))+'px"></i>').join('')+'</div><button type="button" class="secondary play-fragment">▶ Escuchar</button><p>'+oralStory[id]+'</p><div class="time-arrows"><button type="button" data-dir="-1" aria-label="Mover antes" '+(pos===0?'disabled':'')+'>←</button><button type="button" data-dir="1" aria-label="Mover después" '+(pos===3?'disabled':'')+'>→</button></div></article>').join('');
+  $('wordCards').querySelectorAll('article').forEach(card=>{const pos=+card.dataset.pos;card.querySelector('.play-fragment').onclick=()=>{tapeNoise();speakLines([oralStory[wordOrder[pos]]],()=>{$('wordFeedback').textContent='Reproduciendo fragmento '+(pos+1)+'…';},()=>{if($('wordFeedback'))$('wordFeedback').textContent='Fragmento escuchado.';});};card.querySelectorAll('[data-dir]').forEach(b=>b.onclick=()=>moveCard(pos,pos+Number(b.dataset.dir)));card.ondragstart=e=>e.dataTransfer.setData('text/plain',String(pos));card.ondragover=e=>e.preventDefault();card.ondrop=e=>{e.preventDefault();const val=e.dataTransfer.getData('text/plain');if(/^[0-3]$/.test(val))moveCard(+val,pos);};});
+ }
+ render();$('wordClose').onclick=()=>{closeModal();save(true);};
+ $('wordVerify').onclick=()=>{if(!wordOrder.every((n,i)=>n===i)){wordErrors++;sound(180,.15);$('wordFeedback').textContent=wordErrors>=2?'Samuel: primero la niña encuentra la caracola, después pregunta al abuelo, escucha su explicación y finalmente comparte la historia.':'La historia aún no tiene continuidad. Prueba otra secuencia.';return;}wordRestored=true;wordErrors=0;closeModal();save(true);playRecovered();};
+}
+function playRecovered(){
+ openModal('wordListen','<div class="eyebrow">Grabación restaurada</div><h2>Las voces que quedan</h2><p id="wordCaption" aria-live="polite">El relato vuelve a escucharse. Al final, aparecen las voces de la ciudad.</p><details><summary>Leer transcripción completa</summary><p>'+oralStory.join(' ')+'</p><p>'+cityVoices.map((s,i)=>'Voz '+(i+1)+': '+s).join('<br>')+'</p></details><button id="wordPlay" class="primary">▶ Reproducir grabación completa</button> <button id="wordRemember" class="secondary">Ver recuerdo ›</button>');
+ $('wordPlay').onclick=()=>{tapeNoise();speakLines(oralStory.concat(cityVoices),(line,i)=>{const el=$('wordCaption');if(el)el.textContent=(i>4?'Voz '+(i-4)+': ':'Relato: ')+line;},()=>{const el=$('wordCaption');if(el)el.textContent='Fin de la grabación. La ciudad se había acostumbrado al silencio.';});};
+ $('wordRemember').onclick=()=>{closeModal();remember=true;wordMemoryStart=performance.now();recEnd=wordMemoryStart+18000;toast('Recuerdo · El silencio de la ciudad');sound(270,.35);};
+}
+function wordDebrief(){
+ dialogue('Samuel Torres','samuel',['Durante años nadie habló del tema. Fue como si se volviera normal que estuviera cerrado.','La ciudad se desconectó de su propio museo. Guarda la cinta; todavía nos falta entender qué pasó.'],()=>{wordDebriefed=true;toast('Pista añadida al Expediente · recoge el casete');save(true);});
+}
+afterMemory=function(){if(scene!=='palabra'){wordBase.afterMemory();return;}if(!remember)return;remember=false;stopVoices();wordDebrief();};
+function wordFinish(){openModal('finish','<div class="eyebrow">Fin del prototipo · 3 de 6 salas</div><h2>Las voces vuelven</h2><p>Has recuperado el territorio, los pueblos y la voz. En la Sala de la Acción investigaremos el declive y el cierre del museo.</p><div class="slot filled">Casete recuperado</div><p><button id="close" class="primary">Seguir explorando</button></p>');$('close').onclick=closeModal;save(true);}
+interact=function(o=near){
+ if(!o||dlg||modalType||remember)return;
+ if(scene==='gente'&&o.name==='Sala de la Palabra'){if(maskCollected)changeScene('palabra');else toast('Recupera primero la máscara artesanal.');return;}
+ if(scene!=='palabra'){wordBase.interact(o);return;}path=[];autoAction=null;
+ if(o.name==='Samuel'){if(wordRestored&&!wordDebriefed){playRecovered();return;}dialogue('Samuel Torres','samuel',wordRestored?['Las voces ya están en nuestro Archivo. No dejes que vuelvan a perderse.']:['Esta sala era de la oralidad: mitos, décimas, cuentos de los abuelos. La cinta está dañada.','Escucha los cuatro trozos y ordénalos. La historia nos ayudará a recuperar otra parte de la memoria.'],()=>{wordTalk=true;save(true);toast(wordRestored?'La memoria está de vuelta':'Investiga la grabadora dañada');});return;}
+ if(o.type==='recorder'){if(!wordTalk){toast('Habla primero con Samuel.');return;}if(wordRestored)playRecovered();else{tapeNoise();wordPuzzle();}return;}
+ if(o.type==='listen'){if(wordRestored)playRecovered();else{tapeNoise();dialogue('Investigador','player',['Solo se escucha interferencia. Quizás la grabadora tenga algo que ver.'],()=>{});}return;}
+ if(o.type==='tape'){if(!wordDebriefed){toast('Recupera la grabación y habla con Samuel.');return;}if(tapeCollected){toast('El casete ya está en el Archivo.');return;}tapeCollected=true;sound(790,.3);toast('Fragmento recuperado · Casete');updateHUD();save(true);return;}
+ if(o.name==='Sala de la Gente'){changeScene('gente');return;}
+ if(o.name==='Sala de la Acción'){if(tapeCollected)wordFinish();else toast('Todavía no, termine aquí primero.');return;}
+ const notes={'Mitos y leyendas':'Las historias viajan de boca en boca y cambian con cada generación.','Décimas y versos':'La décima y la improvisación son formas de compartir memoria y comentar la vida cotidiana.','Cuentos de los abuelos':'En los relatos familiares se transmiten saberes, recuerdos y preguntas.','Poesía del Caribe':'La palabra dicha y escrita ofrece distintas maneras de imaginar la región.','Literatura del Caribe':'Los libros dialogan con las voces y memorias de las comunidades.'};if(notes[o.name])dialogue('Investigador','player',[notes[o.name]],()=>{});
+};
+archive=function(){if(!tapeCollected){wordBase.archive();return;}openModal('archive','<div class="eyebrow">Colección de memoria · 3/6</div><h2>Archivo de Samuel</h2><div class="slots">'+['Hoja de mangle','Máscara artesanal','Casete','Llavero de vigilancia','Tambor pequeño','Máquina de escribir'].map((n,i)=>'<div class="slot '+(i<3?'filled':'')+'"><div style="font-size:25px">'+['♣','◈','▣','◇','◇','◇'][i]+'</div>'+n+'</div>').join('')+'</div><p><button id="close" class="primary">Cerrar archivo</button></p>');$('close').onclick=closeModal;};
+expediente=function(){if(!wordDebriefed){wordBase.expediente();return;}openModal('case','<div class="eyebrow">Investigación · 3/6 pistas</div><h2>Expediente del cierre</h2><div class="logrow"><b>01 · El territorio</b><p>El museo era ambicioso y costoso de mantener.</p></div><div class="logrow"><b>02 · Los pueblos</b><p>Las cifras eran buenas, pero el dinero nunca estuvo asegurado.</p></div><div class="logrow"><b>03 · La voz</b><p>La ciudad se desconectó de su propio museo.</p></div><p class="muted">Pistas del relato ficticio, no conclusiones históricas demostradas.</p><button id="close" class="primary">Cerrar expediente</button>');$('close').onclick=closeModal;};
+function drawWord(){
+ const warm=wordRestored;rect(0,0,W,H,warm?'#514435':'#1a202a');
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const pts=[iso(x,y),iso(x+1,y),iso(x+1,y+1),iso(x,y+1)];texturedFace(pts,(warm?'memory':'lobby')+'_floor_'+Math.floor(noise(x,y,2)*4),warm?'#9d8263':'#605a59',.9);line(pts[0],pts[1],warm?'#89745b':'#4b4850');}
+ for(let i=0;i<N;i++){const m=warm?'memory':'lobby';texturedFace([iso(i,0,76),iso(i+1,0,76),iso(i+1,0),iso(i,0)],m+'_wall_0',warm?'#a78c68':'#494652');texturedFace([iso(0,i,76),iso(0,i+1,76),iso(0,i+1),iso(0,i)],m+'_wall_1',warm?'#8b7659':'#3d414c');}
+ if(hover&&walkable(hover.x,hover.y)&&started&&!dlg&&!modalType&&!remember)poly([iso(hover.x,hover.y),iso(hover.x+1,hover.y),iso(hover.x+1,hover.y+1),iso(hover.x,hover.y+1)],'#4e93c55c','#8ac6df');
+ for(const q of path)poly([iso(q.x+.15,q.y+.15),iso(q.x+.85,q.y+.15),iso(q.x+.85,q.y+.85),iso(q.x+.15,q.y+.85)],'#327eae72','#74c9e2');
+ const list=wordLayout.concat([{x:p.x,y:p.y,type:'player'}]);if(remember)list.push({x:3,y:3,type:'visitor',style:'katia'},{x:6,y:8,type:'visitor',style:'paula'},{x:9,y:6,type:'visitor',style:'ramon'});
+ list.sort((a,b)=>a.x+a.y-b.x-b.y);
+ for(const o of list){const {x,y,type}=o,[u,v]=iso(x+.5,y+.5);
+  if(type==='player'){poly([iso(x+.12,y+.12),iso(x+.88,y+.12),iso(x+.88,y+.88),iso(x+.12,y+.88)],'#296eab88','#83d4ed');sprite(g,u,v,'player',1,walking?Math.round(Math.sin(Date.now()/70)):0);}
+  else if(type==='npc'||type==='visitor'){sprite(g,u,v,o.style);if(type==='npc'&&(!wordTalk||wordRestored&&!wordDebriefed))mark(u,v-47,'!');}
+  else if(type==='weave'){
+   const colors=['#ad8258','#95705e','#748779','#8e795f'],base=colors[o.pattern%4];
+   block(x,y,1.8,.45,54,'#b59d7c','#735744','#50443d');
+   const yy=y+.46;poly(frontFace(x+.08,x+1.72,yy,4,49),base,'#bca27a');
+   for(let i=0;i<16;i++){const a=x+.12+i*.1;line(iso(a,yy+.01,5),iso(a,yy+.01,48),i%2?'#d1b88b88':'#473b3b88');}
+   for(let z=7;z<48;z+=4)line(iso(x+.1,yy+.02,z),iso(x+1.7,yy+.02,z),z%8===3?'#d7b58a99':'#56483d99');
+   poly(frontFace(x+.35,x+1.45,yy+.04,15,40),warm?'#668a85':'#28343f','#bda17a');
+   if(warm){const [a,b]=iso(x+.9,yy+.05,27);rect(a-4,b-8,8,9,'#c39771');rect(a-5,b-9,10,3,'#423737');rect(a-10,b+2,20,8,colors[(o.pattern+1)%4]);}
+  }else if(type==='recorder'||type==='listen'){
+   block(x,y,1.7,.9,17,'#a68d6d','#735744','#50443d');
+   const [a,b]=iso(x+.65,y+.5,19);rect(a-13,b-12,26,17,'#282e38');rect(a-11,b-10,22,11,'#59616a');rect(a-9,b-8,18,7,'#343d45');for(const dx of [-5,5]){rect(a+dx-3,b-7,6,5,'#a49b83');rect(a+dx-1,b-6,2,2,'#3c3b3a');}rect(a-8,b+3,16,2,'#9b927d');rect(a+10,b-10,2,2,warm?'#a4d191':'#bd7259');if(type==='recorder'&&wordTalk&&!wordRestored)mark(u,v-35,'!');
+  }else if(type==='books'){block(x,y,1.7,.7,40,'#a78b69','#735744','#50443d');for(let z=8;z<36;z+=12){line(iso(x,y+.72,z),iso(x+1.7,y+.72,z),'#bc9c77',2);for(let i=0;i<6;i++)poly(frontFace(x+.08+i*.25,x+.24+i*.25,y+.74,z+1,z+9),['#9c805e','#6c8180','#97716a'][i%3]);}}
+  else if(type==='tape'){block(x,y,.8,.8,13,'#ac9579','#735744','#50443d');if(wordDebriefed&&!tapeCollected){rect(u-9,v-27,18,11,'#303742');rect(u-7,v-25,14,5,'#ccb48a');rect(u-5,v-24,3,3,'#45484c');rect(u+2,v-24,3,3,'#45484c');rect(u-6,v-18,12,2,'#b8a47f');mark(u,v-39,'!');}else if(!tapeCollected)rect(u-5,v-15,10,3,'#595959');}
+  else if(type==='door'){block(x,y,.95,.28,48,'#ab9c84','#5c606d','#3e4452');line(iso(x+.48,y+.29,2),iso(x+.48,y+.29,46),'#272b34',2);if(o.name==='Sala de la Acción')mark(u,v-58,tapeCollected?'›':'×');}
+  else drawObj(o);
+ }
+ if(!warm){const [u,v]=iso(p.x+.5,p.y+.5,12);const grad=g.createRadialGradient(u,v,flash?30:5,u,v,flash?175:100);grad.addColorStop(0,'#10152500');grad.addColorStop(1,'#090c18a0');g.fillStyle=grad;g.fillRect(0,0,W,H);}
+ if(remember){
+  const elapsed=Math.max(0,performance.now()-wordMemoryStart),ratio=Math.min(1,elapsed/18000);rect(0,0,W,H,'#161b29aa');worldText('RECUERDO · EL SILENCIO',320,63,17,'#ead3a7');
+  const headlines=['El museo abre sus puertas','El museo necesita recursos','¿Qué pasará con el museo?'];
+  for(let i=0;i<3;i++){const alpha=Math.max(0,1-ratio*(1.1+i*.15)),w=Math.max(20,260*(1-ratio*.8)-i*20),yy=95+i*49;g.save();g.globalAlpha=alpha;rect(320-w/2,yy,w,34,'#d3c3a4');worldText(headlines[i],320,yy+20,Math.max(5,Math.floor(12*(1-ratio*.55))),'#3b3b3d');g.restore();}
+  worldText('Titulares ficticios · la memoria se desvanece',320,275,10,'#dac8a8');worldText('E / Enter para continuar',320,290,9,'#dac8a8');
+ }
+ if(near&&!dlg&&!modalType&&!remember){const [u,v]=iso(near.x+.5,near.y+.5,['npc','door','weave'].includes(near.type)?58:39);g.font='bold 10px monospace';const w=g.measureText(near.name).width+12;rect(u-w/2,v-7,w,13,'#202333ee');worldText(near.name,u,v+3);}
+}
+const wordCss=document.createElement('style');wordCss.textContent='.word-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}.word-card{border:1px solid #87775c;padding:8px;background:#303346;display:flex;flex-direction:column;gap:6px;cursor:grab}.word-card p{font-size:12px;line-height:1.4;flex:1}.word-card .play-fragment{padding:6px;font-size:11px}.wave-bars{height:34px;display:flex;align-items:center;justify-content:space-evenly;gap:1px;background:#1c2533;padding:3px}.wave-bars i{width:3px;background:#94b2aa;display:block}.word-card details{color:#d2c6b2}@media(max-width:650px){.word-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}';document.head.append(wordCss);
+window.addEventListener('pagehide',stopVoices);
 
 clearState();updateHUD();
 })();
