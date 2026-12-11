@@ -45,6 +45,8 @@ La historia principal está completa en esta versión; la beta no implica que to
 
 ## Cambios de la Beta
 
+Consulta el [historial completo de versiones (CHANGELOG)](CHANGELOG.md) para conocer la evolución del proyecto y los próximos objetivos.
+
 - Ascensor condicionado a la conversación con Samuel.
 - Guardado inmediato de cada ficha del mapa ambiental.
 - Recuperación de guardados antiguos afectados por el acceso prematuro.
