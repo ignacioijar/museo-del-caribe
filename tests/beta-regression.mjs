@@ -25,7 +25,7 @@ const key='museo.story.v1';
 const click=async s=>{await page.locator(s).click();};
 const state=async()=>page.evaluate(()=>({scene,remember,modalType,started,dialog:!!dlg,fragments:document.getElementById('progress').textContent}));
 const stored=async()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)||'null'),key);
-async function boot(){await page.goto(base);await page.locator('#intro.title-screen').waitFor();assert.equal(await page.evaluate(()=>window.MuseoRelease.version),'1.1.2-beta');}
+async function boot(){await page.goto(base);await page.locator('#intro.title-screen').waitFor();assert.equal(await page.evaluate(()=>window.MuseoRelease.version),'1.1.3-beta');}
 async function reload(){await page.reload();await page.locator('#intro.title-screen').waitFor();}
 async function drain(){for(let i=0;i<40;i++){if(!(await state()).dialog)return;if(await page.locator('#choices button').first().isVisible())await page.locator('#choices button').first().click();else await click('#next');}throw Error('Dialogue loop');}
 async function use(name){await page.evaluate(n=>{const o=layouts[scene].find(v=>v.name===n);if(!o)throw Error('Missing object: '+n);interact(o);},name);await drain();}
@@ -56,9 +56,15 @@ async function sizeCheck(){
 }
 try{
  await boot();await sizeCheck();
- assert.match(await page.locator('.title-footer').innerText(),/V1\.1\.2 BETA/);
- assert.equal(await page.locator('.title-actions button').count(),6);
- await click('.title-extras .title-extra:last-child');assert.equal(await page.locator('.team-card').count(),5);
+ assert.match(await page.locator('.title-footer').innerText(),/V1\.1\.3 BETA/);
+ assert.equal(await page.locator('.title-actions button').count(),7);
+ const beforeHistory=await stored();await click('#titleChangelog');await page.locator('.changelog-entry.current-release').waitFor();
+ assert.equal(await page.locator('.changelog-entry').count(),17);assert.match(await page.locator('.current-release').innerText(),/V1\.1\.3 Beta/);await sizeCheck();
+ await page.locator('.changelog-entry summary').filter({hasText:'V1.0 Beta'}).click();assert.equal(await page.locator('.changelog-entry').filter({has:page.locator('summary').filter({hasText:'V1.0 Beta'})}).getAttribute('open'),'');
+ await page.keyboard.press('Escape');assert.equal((await state()).modalType,'');assert.equal(await page.evaluate(()=>document.activeElement.id),'titleChangelog');assert.deepEqual(await stored(),beforeHistory);
+ await click('#titleChangelog');await page.locator('.current-release').waitFor();await click('#changelogClose');assert.equal((await state()).modalType,'');assert.deepEqual(await stored(),beforeHistory);
+ console.log('PASS public changelog + close + save isolation');
+ await click('#titleCredits');assert.equal(await page.locator('.team-card').count(),5);
  await sizeCheck();await click('#close');
  await page.evaluate(k=>localStorage.setItem(k,JSON.stringify({version:1,scene:'nature',player:{x:8,y:10,dir:0},entered:true,katia:true,ramon:true,samuel:false,flash:true,solved:['sierra']})),key);
  await reload();await resume();assert.equal((await state()).scene,'lobby');assert.deepEqual((await stored()).solved,['sierra']);
