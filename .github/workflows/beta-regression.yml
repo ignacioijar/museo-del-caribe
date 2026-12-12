@@ -8,6 +8,7 @@ on:
       - develop/v1.1.2-beta
       - develop/v1.1.3-beta
       - develop/v1.2.1-beta
+      - develop/v1.2.2-beta
 permissions:
   contents: read
 jobs:
