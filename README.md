@@ -4,9 +4,9 @@
 
 # Museo del Caribe — La memoria que se apagó
 
-**V1.1.3 BETA · Videojuego narrativo independiente**
+**V1.2.0 BETA · Videojuego narrativo independiente**
 
-![Versión](https://img.shields.io/badge/versión-V1.1.3_Beta-b28b55)
+![Versión](https://img.shields.io/badge/versión-V1.2.0_Beta-b28b55)
 ![Historia](https://img.shields.io/badge/historia-completa-477f66)
 ![Plataforma](https://img.shields.io/badge/plataforma-Web-344e67)
 
@@ -14,7 +14,7 @@
 
 > La memoria no se conserva sola. Una ciudad que recuerda puede volver a reclamar su patrimonio.
 
-**[Jugar V1.1.3 Beta en el navegador](https://ignacioijar.github.io/museo-del-caribe/)**
+**[Jugar V1.2.0 Beta en el navegador](https://ignacioijar.github.io/museo-del-caribe/)**
 
 ## Acerca del juego
 
@@ -24,7 +24,7 @@ En una Barranquilla recreada en 2026, un investigador entra al Museo del Caribe 
 
 El proyecto propone una reflexión sobre el patrimonio cultural, su sostenibilidad y el papel de la ciudadanía en su conservación. Es una obra narrativa independiente y no oficial; no representa al Museo del Caribe ni a sus administradores.
 
-## Estado del desarrollo — V1.1.3 Beta
+## Estado del desarrollo — V1.2.0 Beta
 
 La etapa de prototipo narrativo ha concluido. La primera versión completa de la historia está implementada y el proyecto entra en **fase beta**, orientada a pruebas de juego, correcciones, calidad audiovisual y verificación de contenidos.
 
@@ -37,7 +37,7 @@ La etapa de prototipo narrativo ha concluido. La primera versión completa de la
 | Menú principal, identidad visual y créditos | Implementados |
 | Guardado local y continuación de partida | Implementados |
 | Pruebas de sintaxis y progresión en entorno simulado | Realizadas |
-| Publicación web | V1.1.3 Beta · seguimiento en GitHub Actions |
+| Publicación web | V1.2.0 Beta · seguimiento en GitHub Actions |
 | Validación integral en navegadores y dispositivos | Pendiente de completar |
 | Pulido audiovisual y verificación documental | En fase beta |
 
@@ -54,7 +54,7 @@ Consulta el [historial completo de versiones (CHANGELOG)](CHANGELOG.md), tambié
 - Créditos finales con regreso al desenlace.
 - Identificación coherente de la beta.
 
-V1.1.3 Beta: actualización de juego y refinamiento de la experiencia. Las pruebas automatizadas de navegador se registran en [GitHub Actions](https://github.com/ignacioijar/museo-del-caribe/actions/workflows/beta-regression.yml); los perfiles móviles emulados no sustituyen las pruebas en dispositivos físicos.
+V1.2.0 Beta: actualización de juego y refinamiento de la experiencia. Las pruebas automatizadas de navegador se registran en [GitHub Actions](https://github.com/ignacioijar/museo-del-caribe/actions/workflows/beta-regression.yml); los perfiles móviles emulados no sustituyen las pruebas en dispositivos físicos.
 
 ## El recorrido
 
@@ -98,7 +98,7 @@ Abrir [http://localhost:8000](http://localhost:8000) en un navegador moderno con
 | + / − | Zoom |
 | A, S, D | Percusión durante el reto musical |
 
-El juego incluye controles táctiles, opciones de cámara y un modo sin límite de tiempo para el reto rítmico. La disponibilidad de audio y síntesis de voz depende del navegador.
+El juego incluye controles táctiles, opciones de cámara y un modo sin límite de tiempo para el reto rítmico. Incluye música original, grabaciones de voz, efectos de pasos y controles de volumen persistentes. La reproducción depende de la compatibilidad del navegador y de una interacción inicial.
 
 ### Partidas y pruebas
 
@@ -165,4 +165,4 @@ Usar [Issues del repositorio](https://github.com/ignacioijar/museo-del-caribe/is
 
 ---
 
-**Museo del Caribe — La memoria que se apagó · V1.1.3 Beta**
+**Museo del Caribe — La memoria que se apagó · V1.2.0 Beta**
