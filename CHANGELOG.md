@@ -4,6 +4,13 @@ Museo del Caribe — La memoria que se apagó
 
 Registro público de las versiones del videojuego. Las novedades se ordenan de la más reciente a la más antigua y se describen sin revelar sorpresas narrativas.
 
+## V1.2.1 Beta
+
+- Nuevos sprites de Ramón, Paula, Fabio y Marcela para Museo · Arte original.
+- Los siete personajes disponen de representación en los tres estilos visuales; los retratos y personajes en escena respetan el estilo seleccionado.
+- Se conservan los tres sprites originales del pack Museo y los materiales existentes.
+- Corrección del identificador interno de versión y actualización de la vista previa de los packs.
+
 ## V1.2.0 Beta
 
 - Integración de diez composiciones originales con música contextual y transiciones de volumen.

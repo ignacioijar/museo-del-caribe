@@ -8,6 +8,11 @@ const configs={
  katia:{skin:['#783d35','#b76a48','#e59a68'],hair:['#30232e','#553340','#8a514b'],coat:['#653b4b','#a45b64','#e79b8d'],pants:['#343449','#51566e','#8588a0'],accent:'#f0c568'},
  ramon:{skin:['#754936','#ad7954','#e0ad79'],hair:['#303640','#4e5860','#87908d'],coat:['#344d4a','#557769','#91a78a'],pants:['#283d3d','#4a5a56','#75877c'],accent:'#d8b76b'}
 };
+Object.assign(configs,{
+ paula:{skin:['#8d5944','#bb805a','#e1ad81'],hair:['#382c33','#60413b','#86604e'],coat:['#2f463c','#55755c','#91a17a'],pants:['#303943','#46515c','#74818a'],accent:'#e4cba0'},
+ fabio:{skin:['#895b43','#bd8864','#e5b38c'],hair:['#22252c','#34343a','#59473d'],coat:['#29474e','#47787b','#78a39a'],pants:['#303943','#455160','#74818a'],accent:'#e0c38d'},
+ marcela:{skin:['#905941','#bd8564','#e7b091'],hair:['#392a32','#5c3b39','#83594b'],coat:['#624354','#93666a','#c18d87'],pants:['#303943','#485261','#74818a'],accent:'#ebd0a3'}
+});
 const frames=new Map();
 function actor(style,dir=0,pose=0){
  const key=style+':'+dir+':'+pose;if(frames.has(key))return frames.get(key);
@@ -40,7 +45,7 @@ function actor(style,dir=0,pose=0){
   else{for(let i=0;i<9;i++)r(9+Math.floor(i*.8),18+i,2,1,'#ad7d49');r(5,26,6,5,o);r(6,27,4,3,'#c39157');r(7,27,2,1,'#e7b96c');}
  }
  if(style==='samuel'&&!back){r(18,24,5,7,o);r(19,25,3,5,'#a05e3b');r(19,25,3,1,'#e2b379');}
- if(style==='katia'&&!back){r(17,22,6,7,o);r(18,23,4,5,'#cbb17f');r(18,23,3,1,'#f1d9a5');}
+ if((style==='katia'||style==='marcela'||style==='paula')&&!back){r(17,22,6,7,o);r(18,23,4,5,'#cbb17f');r(18,23,3,1,'#f1d9a5');}
  if(style==='ramon'&&!back){r(16,21,3,3,'#d5b879');r(17,22,1,1,'#877147');r(12,27,4,2,'#a8976b');}
  // Distinct original hair silhouettes, face ramps and asymmetric facial features.
  rows(4,1,[
@@ -50,7 +55,7 @@ function actor(style,dir=0,pose=0){
  '.OHHHHHHHHHHHHHO..','.OHHHHHHHHHHHHO...','..OHHHHHHHHHHO....',
  '...OHHHHHHHHO.....','....OOOOOOOO......'
  ],{O:o,H:hm,L:hh});
- if(style==='katia'){r(4,7,4,12,o);r(5,8,3,10,hm);r(19,8,4,12,o);r(20,9,2,10,hs);r(6,9,1,7,hh);}
+ if(style==='katia'||style==='marcela'||style==='paula'){r(4,7,4,12,o);r(5,8,3,10,hm);r(19,8,4,12,o);r(20,9,2,10,hs);r(6,9,1,7,hh);}
  if(back){r(8,10,12,5,hs);r(9,10,7,4,hm);r(10,10,4,1,hh);r(11,15,6,3,ss);}
  else{
   rows(7,6,[
@@ -61,8 +66,11 @@ function actor(style,dir=0,pose=0){
   r(7,6,3,3,hm);r(10,6,5,1,hm);r(15,6,5,2,hs);r(20,9,2,4,hs);
   r(11,14,5,1,ss);r(11,16,6,2,sm);
   if(style==='samuel'){r(9,11,5,1,o);r(16,11,5,1,o);r(14,12,2,1,o);r(9,12,1,2,o);r(20,12,1,2,o);r(10,15,9,2,hh);r(12,17,5,1,hm);}
+  if(style==='paula'){r(8,10,6,3,o);r(15,10,6,3,o);r(9,11,4,1,sh);r(16,11,4,1,sh);r(14,11,1,1,o);}
+  if(style==='fabio'){r(9,14,10,3,hs);r(11,14,5,1,ss);}
   if(style==='katia'){r(8,14,2,2,cfg.accent);r(20,14,2,2,cfg.accent);}
  }
+ if(style==='fabio'){r(5,2,18,2,'#737d86');r(4,4,2,11,'#4d5968');r(21,4,2,11,'#4d5968');}
  if(style==='ramon'){
   r(5,2,17,6,o);r(6,2,15,4,cm);r(7,2,12,1,ch);r(4,7,20,2,o);r(5,7,18,1,cs);r(12,3,4,3,cfg.accent);
  }
@@ -129,7 +137,7 @@ function conceptSprite(ctx,x,y,style,scale=1,anim=0,dir=0){
  }
  ctx.restore();
 }
-const packs={classic:{title:'Clásico 0.3',desc:'Sprites y materiales originales.',render:baseSprite,materials:originalTextures},gba:{title:'JRPG · GBA',desc:'Pixel art original de 16 bits, siluetas y materiales trabajados.',render:jrpgSprite,materials:gbaMaterials},concept:{title:'Museo · Arte original',desc:'Estilo recomendado: sprites del arte del museo; Ramón provisional.',render:conceptSprite,materials:gbaMaterials,materialKey:'gba'}};
+const packs={classic:{title:'Clásico 0.3',desc:'Sprites y materiales originales.',render:baseSprite,materials:originalTextures},gba:{title:'JRPG · GBA',desc:'Pixel art original de 16 bits, siluetas y materiales trabajados.',render:jrpgSprite,materials:gbaMaterials},concept:{title:'Museo · Arte original',desc:'Estilo recomendado: siete personajes con arte del museo.',render:conceptSprite,materials:gbaMaterials,materialKey:'gba'}};
 let choice={characters:'concept',materials:'gba'};
 // One-time default change for this release; subsequent choices are preserved.
 try{const s=JSON.parse(localStorage.getItem('museo.visual.v2')||'null');if(s&&packs[s.characters]&&packs[s.materials])choice=s;}catch(e){}
@@ -154,11 +162,11 @@ function preview(canvas,id){
  const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.fillStyle='#263340';ctx.fillRect(0,0,156,64);
  const list=['lobby_floor_0','mosaic_blue','wood','memory_floor_0'];
  for(let i=0;i<4;i++){const im=packs[id].materials[list[i]];if(im&&im.complete&&im.naturalWidth)ctx.drawImage(im,i*39,50,39,14);else{ctx.fillStyle=['#776963','#3d6475','#795044','#b08b65'][i];ctx.fillRect(i*39,50,39,14);}}
- ['player','samuel','katia','ramon'].forEach((n,i)=>packs[id].render(ctx,19+i*39,49,n,1,0,0));
+ const names=id==='classic'?['player','samuel','katia','ramon']:['player','samuel','katia','ramon','paula','fabio','marcela'];names.forEach((n,i)=>packs[id].render(ctx,(i+.5)*156/names.length,49,n,id==='classic'?1:.72,0,0));
 }
 function picker(parent){
  const section=document.createElement('section');section.className='visual-picker';
- section.innerHTML='<h3>Pack visual</h3><div class="visual-grid"></div><div class="visual-custom"><label>Personajes <select data-field="characters"></select></label><label>Escenario <select data-field="materials"></select></label></div><div class="visual-caption">Investigador · Samuel · Katia · Ramón. Puedes combinar estilos. La selección se guarda en este navegador.</div>';
+ section.innerHTML='<h3>Pack visual</h3><div class="visual-grid"></div><div class="visual-custom"><label>Personajes <select data-field="characters"></select></label><label>Escenario <select data-field="materials"></select></label></div><div class="visual-caption">Siete personajes disponibles en cada estilo. Puedes combinar personajes y escenarios. La selección se guarda en este navegador.</div>';
  const grid=section.querySelector('.visual-grid');
  function refresh(){
   section.querySelectorAll('button[data-pack]').forEach(b=>b.setAttribute('aria-pressed',String(choice.characters===b.dataset.pack&&choice.materials===(packs[b.dataset.pack].materialKey||b.dataset.pack))));
@@ -178,7 +186,7 @@ function picker(parent){
 apply(choice);
 const intro=document.querySelector('.intro-content'), start=document.getElementById('start');
 const section=picker(intro);intro.insertBefore(section,start);
-const small=intro.querySelector('small');if(small)small.textContent='V1.1.3 BETA · AVENTURA ISOMÉTRICA · PACKS VISUALES';
+const small=intro.querySelector('small');if(small)small.textContent='V1.2.1 BETA · AVENTURA ISOMÉTRICA · PACKS VISUALES';
 pause=function(){basePause();const m=document.getElementById('modal'), pick=picker(m);m.insertBefore(pick,document.getElementById('close'));};
-window.MuseoVisualPacks={list:()=>Object.keys(packs),get:()=>({...choice}),set:(next)=>apply(next),version:'0.4.2'};
+window.MuseoVisualPacks={list:()=>Object.keys(packs),get:()=>({...choice}),set:(next)=>apply(next),version:'1.2.1'};
 })();
