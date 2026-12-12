@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Museo del Caribe — La memoria que se apagó</title><link rel="stylesheet" href="src/style.css"><link rel="icon" type="image/svg+xml" href="assets/brand/simbolo-museo.svg"></head><body><main id="game"><canvas id="world" width="640" height="360" aria-label="Museo isométrico explorable"></canvas><div id="hud"><div class="top"><div class="panel"><div class="eyebrow">Museo del Caribe · 2026</div><div class="brand" id="roomTitle">Vestíbulo</div><div class="muted" id="progress">Fragmentos 0 / 6</div></div><div class="panel" id="objective"><b>OBJETIVO ACTUAL</b><br><span id="goal">Habla con Katia.</span></div></div><div class="bottom"><div><div class="panel controls"><kbd>W A S D</kbd> / flechas · mover<br><kbd>E</kbd> interactuar · <kbd>F</kbd> linterna<br>Clic en el suelo para caminar</div><div class="touch"><span></span><button data-move="up">↑</button><span></span><button data-move="left">←</button><button data-move="down">↓</button><button data-move="right">→</button></div></div><button id="action">E · Interactuar</button><div class="tools"><button id="flash">F · Luz</button><button id="archive">I · Archivo</button><button id="case">Tab · Expediente</button><button id="pause">☰</button></div></div></div><div id="toast" class="toast"></div><div id="dialog" class="panel dialog" hidden><canvas class="portrait" id="portrait" width="48" height="48"></canvas><div><h3 id="speaker"></h3><p id="speech"></p><div id="choices"></div><button id="next" class="primary">Continuar ›</button></div></div><div class="overlay" id="overlay"><section class="modal" id="modal"></section></div><div class="intro" id="intro"><div class="intro-content"><div class="eyebrow">Barranquilla · Una aventura de memoria</div><h1>Museo<br>del Caribe</h1><h2>La memoria que se apagó</h2><p>Seis años después del cierre, un investigador vuelve al museo. Entre objetos olvidados y recuerdos, comienza la búsqueda de lo que la ciudad perdió.</p><button id="start" class="primary">▶ Comenzar investigación</button><small>V1.1.3 BETA · HISTORIA COMPLETA</small></div></div></main>
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Museo del Caribe — La memoria que se apagó</title><link rel="stylesheet" href="src/style.css"><link rel="icon" type="image/svg+xml" href="assets/brand/simbolo-museo.svg"></head><body><main id="game"><canvas id="world" width="640" height="360" aria-label="Museo isométrico explorable"></canvas><div id="hud"><div class="top"><div class="panel"><div class="eyebrow">Museo del Caribe · 2026</div><div class="brand" id="roomTitle">Vestíbulo</div><div class="muted" id="progress">Fragmentos 0 / 6</div></div><div class="panel" id="objective"><b>OBJETIVO ACTUAL</b><br><span id="goal">Habla con Katia.</span></div></div><div class="bottom"><div><div class="panel controls"><kbd>W A S D</kbd> / flechas · mover<br><kbd>E</kbd> interactuar · <kbd>F</kbd> linterna<br>Clic en el suelo para caminar</div><div class="touch"><span></span><button data-move="up">↑</button><span></span><button data-move="left">←</button><button data-move="down">↓</button><button data-move="right">→</button></div></div><button id="action">E · Interactuar</button><div class="tools"><button id="flash">F · Luz</button><button id="archive">I · Archivo</button><button id="case">Tab · Expediente</button><button id="pause">☰</button></div></div></div><div id="toast" class="toast"></div><div id="dialog" class="panel dialog" hidden><canvas class="portrait" id="portrait" width="48" height="48"></canvas><div><h3 id="speaker"></h3><p id="speech"></p><div id="choices"></div><button id="next" class="primary">Continuar ›</button></div></div><div class="overlay" id="overlay"><section class="modal" id="modal"></section></div><div class="intro" id="intro"><div class="intro-content"><div class="eyebrow">Barranquilla · Una aventura de memoria</div><h1>Museo<br>del Caribe</h1><h2>La memoria que se apagó</h2><p>Seis años después del cierre, un investigador vuelve al museo. Entre objetos olvidados y recuerdos, comienza la búsqueda de lo que la ciudad perdió.</p><button id="start" class="primary">▶ Comenzar investigación</button><small>V1.2.0 BETA · HISTORIA COMPLETA</small></div></div></main>
 <script src="src/game.js"></script><script src="assets/sprites/concept-pixels.js?v=042"></script><script src="src/visual-packs.js?v=042"></script><script>
 
 /* v0.5 — Acto I, save slots and camera. Extension of the stable 0.4.2 engine. */
@@ -362,8 +362,8 @@ const resume=addButton(menu,'Continuar partida',()=>{const s=readSave();if(s)sta
 const setting=addButton(menu,'Configuración gráfica',()=>{const picker=intro.querySelector('.visual-picker');picker.hidden=!picker.hidden;setting.setAttribute('aria-expanded',String(!picker.hidden));});setting.setAttribute('aria-expanded','true');
 addButton(menu,'Controles',()=>{openModal('controls','<h2>Controles</h2><p>WASD / flechas: caminar. Clic: ir a un punto o hablar. E: interactuar. F: luz. I: Archivo. Tab: Expediente. Esc: pausa. Usa + y − para el zoom.</p><button class="primary" id="close">Cerrar</button>');$('close').onclick=closeModal;});
 addButton(menu,'Modo desarrollador',()=>{openModal('dev','<h2>Prueba de escenas</h2><p>Esta sesión no modifica tu partida guardada.</p><div id="devOptions"></div><button class="secondary" id="close">Volver</button>');const dest=$('devOptions');for(const [name,room] of [['Exterior','exterior'],['Vestíbulo','lobby'],['Naturaleza','nature'],['Gente','gente'],['Palabra','palabra'],['Acción','accion'],['Expresión','expresion'],['García Márquez','gabo'],['Desenlace','reconstruccion']])addButton(dest,name,()=>{const s=chapterDevSave(room);startGame('test',s);});$('close').onclick=closeModal;});
-addButton(menu,'Créditos',()=>{openModal('credits','<h2>Créditos</h2><p>Museo del Caribe: la memoria que se apagó.</p><p>Videojuego narrativo independiente · V1.1.3 Beta. Escenarios y personajes recreados para la ficción. Datos históricos y financieros pendientes de verificación.</p><button class="primary" id="close">Volver</button>');$('close').onclick=closeModal;});
-intro.insertBefore(menu,small);cameraControls(intro);small.textContent='V1.1.3 BETA · HISTORIA COMPLETA';
+addButton(menu,'Créditos',()=>{openModal('credits','<h2>Créditos</h2><p>Museo del Caribe: la memoria que se apagó.</p><p>Videojuego narrativo independiente · V1.2.0 Beta. Escenarios y personajes recreados para la ficción. Datos históricos y financieros pendientes de verificación.</p><button class="primary" id="close">Volver</button>');$('close').onclick=closeModal;});
+intro.insertBefore(menu,small);cameraControls(intro);small.textContent='V1.2.0 BETA · HISTORIA COMPLETA';
 const tools=document.querySelector('.tools'), saveLabel=document.createElement('span');saveLabel.id='saveState';saveLabel.className='muted';tools.append(saveLabel);
 pause=function(){
  original.pause();
@@ -713,7 +713,7 @@ function titleScreen(){
  settings.onclick=()=>toggleSettings(panel.hidden);settings.setAttribute('aria-expanded','false');settings.setAttribute('aria-controls','titleSettings');closeSettings.onclick=()=>toggleSettings(false);
  panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();toggleSettings(false);}});
  main.append(panel);
- const version=document.createElement('footer');version.className='title-footer';foot.textContent='V1.1.3 BETA · HISTORIA COMPLETA';const availability=document.createElement('span');availability.textContent='6 SALAS DISPONIBLES';version.append(foot,availability);main.append(version);
+ const version=document.createElement('footer');version.className='title-footer';foot.textContent='V1.2.0 BETA · HISTORIA COMPLETA';const availability=document.createElement('span');availability.textContent='6 SALAS DISPONIBLES';version.append(foot,availability);main.append(version);
  const hero=document.createElement('aside');hero.className='title-hero';hero.setAttribute('aria-label','Vista del exterior del museo en el juego');
  hero.innerHTML='<div class="hero-bottom"><div><span class="eyebrow">BARRANQUILLA, 2026 · CAPÍTULO I</span><h3>El regreso</h3><p>La memoria aún espera detrás de esas puertas.</p></div><div class="hero-collection" aria-label="Seis de seis salas disponibles"><span>ARCHIVO DE MEMORIA</span><div class="hero-fragments" aria-hidden="true"><i class="available">♣</i><i class="available">◈</i><i class="available">▣</i><i class="available">⚿</i><i class="available">♪</i><i class="available">▤</i></div><small>6 / 6 SALAS JUGABLES</small></div></div>';
  const layout=document.createElement('div');layout.className='title-layout';layout.append(main,hero);content.replaceChildren(layout);
@@ -1195,7 +1195,7 @@ function drawMuseumMontage(){
 const finalStyle=document.createElement('style');finalStyle.textContent='.doc-tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:10px 0}.doc-tabs .doc-selected{border:2px solid #e7c58e;background:#514637}.doc-paper{position:relative;min-height:230px;overflow:hidden;background:linear-gradient(130deg,#f0dfb9,#c6a77e);color:#43362c;border:3px double #8b704d;padding:18px 24px;box-shadow:inset 0 0 28px #a38762}.doc-paper h3{font:700 23px Georgia,serif;margin:8px 0}.modal .doc-paper p{color:#544438;font:16px/1.4 Georgia,serif;margin:5px 0}.doc-paper.dark-doc{background:#222735;color:#a9a9a9}.modal .doc-paper.dark-doc p,.doc-paper.dark-doc h3,.doc-paper.dark-doc .doc-label,.doc-paper.dark-doc .doc-stamp{color:#303643}.doc-label,.doc-stamp{font-size:10px;letter-spacing:.12em;color:#8b6745}.doc-stamp{margin-top:18px}.doc-paper aside{font-size:12px;margin-top:8px}.hidden-note{background:#fff0b9;padding:9px;margin:8px 0;border:1px solid #bca16f;font:italic 17px Georgia,serif;transform:rotate(-1deg)}.doc-tools{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.modal .logrow a,.modal details a{color:#f1ce8e}.modal details{margin:10px 0}.altar-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.altar-slot{display:flex;flex-direction:column;align-items:center;gap:5px;min-height:80px;text-align:center}.altar-slot b{font-size:24px;color:#e5c38a}.altar-slot small{font-size:10px;color:#d1c7b4}.altar-slot.placed{background:#4a674f;border-color:#a2bf8a;opacity:1;cursor:default}#altarMap svg{width:100%;max-height:210px}.end-page{text-align:center;background:radial-gradient(ellipse at top,#58472e,#202236 67%);padding:20px 10px}.end-page img{width:min(400px,85%);height:auto;margin:5px auto 28px}.end-page h2{font:500 clamp(28px,4vw,44px)/1.1 Georgia,serif!important;color:#f2d9aa;margin:18px auto!important;max-width:590px}.end-stats{padding:12px;border:1px solid #bda36c;color:#e8c78a;margin:16px 0}.end-page button{margin:5px}.primary:disabled{opacity:.45;cursor:default}@media(max-width:560px){.altar-slots{grid-template-columns:repeat(2,1fr)}.doc-paper{padding:14px}.doc-tabs button{font-size:10px}}';document.head.append(finalStyle);
 
 
-// V1.1.3 Beta — recovery checkpoints and consistent navigation.
+// V1.2.0 Beta — recovery checkpoints and consistent navigation.
 // The schema stays at 1: old saves remain readable. A pending memory is restarted,
 // not resumed at an arbitrary frame; no executable dialogue callbacks are serialized.
 function validPendingMemory(room,current){
@@ -1350,7 +1350,7 @@ window.setInterval(syncVisual11,150);
  }
  function showChangelog(){
   if(started||modalType)return;
-  openModal('changelog','<div class="changelog-head"><div class="eyebrow">REGISTRO DE DESARROLLO</div><h2 id="changelogTitle">Historial de actualizaciones</h2><span class="changelog-version">V1.1.3 BETA · VERSIÓN ACTUAL</span><p>Conoce las mejoras del museo, desde el primer prototipo hasta hoy.</p></div><div id="changelogStatus" role="status">Cargando historial…</div><div id="changelogEntries"></div><div class="changelog-footer"><button id="changelogRetry" class="secondary" hidden>Reintentar</button><a class="changelog-link" href="https://github.com/ignacioijar/museo-del-caribe/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Consultar en GitHub ↗</a><button id="changelogClose" class="primary">← Volver al menú</button></div>');
+  openModal('changelog','<div class="changelog-head"><div class="eyebrow">REGISTRO DE DESARROLLO</div><h2 id="changelogTitle">Historial de actualizaciones</h2><span class="changelog-version">V1.2.0 BETA · VERSIÓN ACTUAL</span><p>Conoce las mejoras del museo, desde el primer prototipo hasta hoy.</p></div><div id="changelogStatus" role="status">Cargando historial…</div><div id="changelogEntries"></div><div class="changelog-footer"><button id="changelogRetry" class="secondary" hidden>Reintentar</button><a class="changelog-link" href="https://github.com/ignacioijar/museo-del-caribe/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Consultar en GitHub ↗</a><button id="changelogClose" class="primary">← Volver al menú</button></div>');
   const modal=$('modal'),intro=$('intro'),entries=$('changelogEntries'),status=$('changelogStatus'),retry=$('changelogRetry'),close=$('changelogClose');
   modal.classList.add('changelog-modal');modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-labelledby','changelogTitle');intro.inert=true;modal.scrollTop=0;
   close.onclick=closeModal;close.focus();
@@ -1365,7 +1365,7 @@ window.setInterval(syncVisual11,150);
     for(const section of sections){
      const details=document.createElement('details'),summary=document.createElement('summary'),body=document.createElement('div');
      summary.textContent=section.title;body.className='changelog-entry-body';details.className='changelog-entry';
-     if(section.title==='V1.1.3 Beta'){details.open=true;details.classList.add('current-release');}
+     if(section.title==='V1.2.0 Beta'){details.open=true;details.classList.add('current-release');}
      let list=null;
      for(const item of section.items){
       if(item.type==='bullet'){if(!list){list=document.createElement('ul');body.append(list);}const li=document.createElement('li');li.textContent=item.text;list.append(li);}
@@ -1412,9 +1412,10 @@ const musicLevel=()=>audLevel('music')*(voicePlaying||modalType==='expressionRhy
 window.mdcAudioDestination=function(ctx){if(fxContext!==ctx){fxContext=ctx;fxBus=ctx.createGain();fxBus.connect(ctx.destination);}fxBus.gain.value=audLevel('effects');return fxBus;};
 function applyAudio(){
  if(fxBus)fxBus.gain.value=audLevel('effects');
- voicePlayer.volume=audLevel('voices');
- if(fadeOld)fadeOld.volume=musicLevel()*(1-fadeMix);
- if(activeMusic)activeMusic.volume=musicLevel()*(fadeNew===activeMusic?fadeMix:1);
+ voicePlayer.volume=audLevel('voices');voicePlayer.muted=audioPrefs.mute||audioPrefs.master===0||audioPrefs.voices===0;
+ if(activeStep) {activeStep.volume=audLevel('effects')*.45;activeStep.muted=audLevel('effects')===0;}
+ if(fadeOld){fadeOld.volume=musicLevel()*(1-fadeMix);fadeOld.muted=musicLevel()===0;}
+ if(activeMusic){activeMusic.volume=musicLevel()*(fadeNew===activeMusic?fadeMix:1);activeMusic.muted=musicLevel()===0;}
  document.querySelectorAll('[data-audio-key]').forEach(el=>{const k=el.dataset.audioKey;if(el.type==='checkbox')el.checked=audioPrefs[k];else{el.value=audioPrefs[k];el.setAttribute('aria-valuetext',audioPrefs[k]+'%');const out=el.parentElement.querySelector('output');if(out)out.textContent=audioPrefs[k]+'%';}});
  document.querySelectorAll('[data-audio-mute]').forEach(b=>{b.textContent=audioPrefs.mute?'🔇':'🔊';b.setAttribute('aria-pressed',String(audioPrefs.mute));b.title=audioPrefs.mute?'Activar audio':'Silenciar audio';});
 }
@@ -1448,7 +1449,30 @@ const muteBtn=document.createElement('button');muteBtn.type='button';muteBtn.dat
 const volumeBtn=document.createElement('button');volumeBtn.type='button';volumeBtn.textContent='Audio';volumeBtn.setAttribute('aria-expanded','false');const quickPanel=audioPanel(false);quickPanel.hidden=true;volumeBtn.onclick=()=>{quickPanel.hidden=!quickPanel.hidden;volumeBtn.setAttribute('aria-expanded',String(!quickPanel.hidden));};
 audioTools.append(muteBtn,volumeBtn,quickPanel);document.querySelector('.tools').append(audioTools);
 const audioStyle=document.createElement('style');audioStyle.textContent='.mdc-audio-panel{display:grid;gap:10px;padding:12px;margin-top:10px;border:1px solid #b89b66;background:#17242e;color:#eadfc9;border-radius:8px}.mdc-audio-panel[hidden]{display:none}.mdc-audio-panel label{display:block;font-size:13px}.mdc-audio-panel output{float:right}.mdc-audio-panel input[type=range]{display:block;width:100%;accent-color:#d8b681}.mdc-audio-tools{position:relative;display:flex;gap:4px;align-items:center;pointer-events:auto}.mdc-audio-tools .mdc-audio-panel{position:absolute;bottom:100%;right:0;width:min(220px,70vw);z-index:20}.mdc-audio-tools button{min-height:32px}';document.head.append(audioStyle);
-applyAudio();setInterval(()=>{syncMusic();applyAudio();},250);
+
+/* Footstep effects follow traversed tiles; decorative stairs are not walkable. */
+const stepPlayers=new Map();
+let activeStep=null,lastStepAt=0;
+function stopFootsteps(){if(activeStep){activeStep.pause();activeStep=null;}}
+function stepSurface(room,x,y){
+ if(room==='exterior')return 'concrete';
+ if(room==='lobby'||room==='reconstruccion')return 'marble';
+ if(room==='nature')return 'dirt';
+ return 'wood';
+}
+window.mdcFootstep=function(room,x,y){
+ if(!unlocked||document.hidden||audLevel('effects')===0)return;
+ const now=performance.now();if(now-lastStepAt<130)return;lastStepAt=now;
+ const surface=stepSurface(room,x,y);
+ if(!stepPlayers.has(surface)){const a=new Audio('assets/audio/sfx/footsteps/step_'+surface+'.ogg');a.preload='auto';stepPlayers.set(surface,a);}
+ const a=stepPlayers.get(surface);if(activeStep&&activeStep!==a)activeStep.pause();
+ activeStep=a;
+ try{a.currentTime=0;a.volume=audLevel('effects')*.45;a.playbackRate=.94+Math.random()*.12;a.play().catch(()=>{});}catch(e){}
+};
+window.mdcStopFootsteps=stopFootsteps;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopFootsteps();});
+
+applyAudio();setInterval(()=>{syncMusic();applyAudio();if(activeStep)activeStep.volume=audLevel('effects')*.45;},250);
 
 })();
 </script></body></html>
