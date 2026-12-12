@@ -4,6 +4,15 @@ Museo del Caribe — La memoria que se apagó
 
 Registro público de las versiones del videojuego. Las novedades se ordenan de la más reciente a la más antigua y se describen sin revelar sorpresas narrativas.
 
+## V1.2.2 Beta
+
+- Mejora de orientación: introducción, mapa de pisos, centro de ayuda y transiciones.
+- Identificación del investigador en conversaciones, navegación hacia intervenciones anteriores y diario.
+- Instrucciones del Archivo, Expediente y reconstrucción; apoyo visual en la Sala de la Gente.
+- Recompensa sonora sintetizada en Expresión, preferencias de lectura y resumen de tiempo de juego.
+- Dos elementos conmemorativos de Gabriel García Márquez y cronología aportada por el equipo, pendiente de verificación documental.
+- Compatibilidad prevista con guardados anteriores; pruebas funcionales pendientes.
+
 ## V1.2.1 Beta
 
 - Nuevos sprites de Ramón, Paula, Fabio y Marcela para Museo · Arte original.
