@@ -4,15 +4,14 @@ Museo del Caribe — La memoria que se apagó
 
 Registro público de las versiones del videojuego. Las novedades se ordenan de la más reciente a la más antigua y se describen sin revelar sorpresas narrativas.
 
-## En desarrollo — V1.2 Beta (planificada)
+## V1.2.0 Beta
 
-- Revisión y mejora de cada sala con las observaciones del equipo.
-- Producción de banda sonora original y ambientes sonoros por escenario.
-- Mejoramiento audiovisual, animaciones y accesibilidad.
-- Optimización para celulares y pruebas en dispositivos físicos.
-- Revisión de contenidos culturales e históricos.
-
-Estas tareas son objetivos de desarrollo, no funcionalidades publicadas.
+- Integración de diez composiciones originales con música contextual y transiciones de volumen.
+- Grabaciones originales de la Sala de la Palabra con transcripciones.
+- Configuración de volumen general, música, voces y efectos; silencio rápido durante la partida.
+- Preferencias de audio guardadas localmente y reducción de música durante las voces.
+- Efectos de pasos según el escenario y corrección de correspondencia entre nombres y avatares en créditos.
+- Validación de sintaxis; pruebas funcionales en navegadores y dispositivos pendientes.
 
 ## V1.1.3 Beta
 
